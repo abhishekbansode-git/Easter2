@@ -2495,6 +2495,8 @@
         z-index: 5 !important;
         margin: 0 !important;
         padding: 0 !important;
+        overflow: hidden !important;
+        contain: layout !important;
       }
       .card-content-inner {
         position: relative !important;
@@ -4357,7 +4359,9 @@
     .clue5-encoded-wrap {
       position: absolute;
       top: 180px;
-      left: 50%;
+      left: 0;
+      right: 0;
+      width: 100%;
       z-index: 10;
       display: flex;
       flex-direction: row;
@@ -4365,8 +4369,6 @@
       align-items: center;
       justify-content: center;
       white-space: nowrap;
-      width: max-content;
-      max-width: 100%;
       box-sizing: border-box;
     }
 
@@ -4617,8 +4619,10 @@
     .clue6-answers-wrap {
       position: absolute;
       top: 0;
-      left: 50%;
-      transform: translate(calc(-50% + 0px), 516px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      transform: translateY(516px);
       z-index: 10;
       box-sizing: border-box;
       display: flex;
@@ -4743,9 +4747,10 @@
     /* --- CLUE 7: CIPHER WHEEL --- */
     .clue7-answers-wrap {
       position: absolute;
-      left: 50%;
+      left: 0;
+      right: 0;
       top: 0;
-      transform: translate(-50%, 219px);
+      transform: translateY(219px);
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -12500,13 +12505,19 @@ When it's time to eat.</div>
           totalWordWidth += (letters.length - 1) * 15;
         }
         const autoScale = (totalWordWidth > maxSafeW && totalWordWidth > 0) ? (maxSafeW / totalWordWidth) : 1;
+        const effDot = autoScale < 1 ? Number((5 * autoScale).toFixed(2)) : 5;
+        const effDashW = autoScale < 1 ? Number((11 * autoScale).toFixed(2)) : 11;
+        const effDashH = autoScale < 1 ? Math.max(1.5, Number((2 * autoScale).toFixed(2))) : 2;
+        const effSymGap = autoScale < 1 ? Number((4 * autoScale).toFixed(2)) : 4;
+        const effGroupMargin = autoScale < 1 ? Number((7.5 * autoScale).toFixed(2)) : 7.5;
+        const effAnsStyle = autoScale < 1 ? ` style="font-size: ${Math.max(12, Number((20 * autoScale).toFixed(1)))}px; top: ${Math.round(-24 * Math.max(0.75, autoScale))}px;"` : '';
 
         const encodedHtml = letters.map(letter => {
           const syms = cipher[letter] || '•';
-          const symsHtml = renderMorseSymbols(syms, 5, 11, 2, 4, '#1e293b');
+          const symsHtml = renderMorseSymbols(syms, effDot, effDashW, effDashH, effSymGap, '#1e293b');
           return `
-            <div class="clue5-enc-letter-group" style="margin: 0 7.5px;">
-              ${isAnswer ? `<span class="clue5-enc-answer visible">${letter}</span>` : ''}
+            <div class="clue5-enc-letter-group" style="margin: 0 ${effGroupMargin}px;">
+              ${isAnswer ? `<span class="clue5-enc-answer visible"${effAnsStyle}>${letter}</span>` : ''}
               <div class="clue5-enc-symbols">
                 ${symsHtml}
               </div>
@@ -12571,7 +12582,7 @@ When it's time to eat.</div>
             ${this.renderClueHeader(clueNum || 4, `Dot, Dot, Dash Dash<br> Can you solve this in a flash?`, theme)}
 
             <!-- 2. Top Encoded Dots & Dashes Word -->
-            <div class="clue5-encoded-wrap" style="transform: translate(calc(-50% + ${encX}px), ${encY}px) scale(${autoScale}); transform-origin: center center;">
+            <div class="clue5-encoded-wrap" style="transform: translate(${encX}px, ${encY}px);">
               ${encodedHtml}
             </div>
 
@@ -12694,9 +12705,17 @@ When it's time to eat.</div>
           const cleaned = this.cleanLetters(spot);
           const solWord = (cleaned && cleaned.length >= 3 && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER') && cleaned !== 'UNDERTHECOUCH') ? cleaned : 'DOOR';
           const solLetters = solWord.split('');
-          const solDashW = 32;
-          const solGap = 12;
-          const solFontSize = 22;
+          let solDashW = 32;
+          let solGap = 12;
+          let solFontSize = 22;
+          const maxSolW = 340;
+          const naturalSolW = solLetters.length * solDashW + Math.max(0, solLetters.length - 1) * solGap;
+          if (naturalSolW > maxSolW && naturalSolW > 0) {
+            const solScale = maxSolW / naturalSolW;
+            solDashW = Math.floor(solDashW * solScale);
+            solGap = Math.max(3, Math.floor(solGap * solScale));
+            solFontSize = Math.max(12, Math.round(solFontSize * solScale));
+          }
 
           const solDashesHtml = solLetters.map(letter => `
             <div class="clue6-sol-slot" style="width:${solDashW}px;">
@@ -12759,7 +12778,7 @@ When it's time to eat.</div>
             </div>
 
             <!-- Answer Slots Section (4 in Row 1, 4 in Row 2, plus Solution Dashes in solved key) -->
-            <div class="clue6-answers-wrap" style="transform: translate(calc(-50% + 0px), ${ansY}px); gap:${ansRowGap}px;">
+            <div class="clue6-answers-wrap" style="transform: translateY(${ansY}px); gap:${ansRowGap}px;">
               <div class="clue6-ans-row" style="gap:${ansItemGap}px;">
                 ${ansRow1Html}
               </div>
@@ -12781,25 +12800,6 @@ When it's time to eat.</div>
         const rawWord = (raw && !raw.startsWith('LOCATION') && !raw.startsWith('ANSWER')) ? raw.slice(0, 14) : 'FRIDGE';
         const words = rawWord.split(' ');
 
-        let slotsHtml = '';
-        words.forEach((w, wIdx) => {
-          if (wIdx > 0) {
-            slotsHtml += `<div style="width: 14px;"></div>`;
-          }
-          for (let i = 0; i < w.length; i++) {
-            const ch = w[i];
-            const isAlpha = /^[A-Z]$/.test(ch);
-            const num = isAlpha ? (ch.charCodeAt(0) - 64) : ch;
-            slotsHtml += `
-              <div class="clue7-ans-slot">
-                <span class="clue7-ans-letter ${isAnswer ? 'puzzle-ans-highlight' : ''}" style="${isAnswer ? 'display:block;' : 'display:none;'}">${isAnswer ? ch : ''}</span>
-                <div class="clue7-ans-dash"></div>
-                <span class="clue7-ans-num">${num}</span>
-              </div>
-            `;
-          }
-        });
-
         const totalLetters = words.reduce((acc, w) => acc + w.length, 0);
         const totalWordSpaces = Math.max(0, words.length - 1);
         const baseDashW = 45;
@@ -12807,6 +12807,35 @@ When it's time to eat.</div>
         const estWidth = (totalLetters * baseDashW) + (Math.max(0, totalLetters - words.length) * baseGap) + (totalWordSpaces * 14);
         const maxSlotsWidth = 390;
         const slotScale = estWidth > maxSlotsWidth ? (maxSlotsWidth / estWidth) : 1;
+
+        const slotMargin = Number((3.5 * slotScale).toFixed(2));
+        const dashW = Number((45 * slotScale).toFixed(2));
+        const dashH = Number((2 * slotScale).toFixed(2));
+        const dashMb = Number((5 * slotScale).toFixed(2));
+        const numSize = Number((24 * slotScale).toFixed(2));
+        const ansSize = Number((24 * slotScale).toFixed(2));
+        const ansBottomGap = Number((2 * slotScale).toFixed(2));
+        const wordSpaceW = Number((14 * slotScale).toFixed(2));
+        const topY = Number((219 + 15.5 * (1 - slotScale)).toFixed(2));
+
+        let slotsHtml = '';
+        words.forEach((w, wIdx) => {
+          if (wIdx > 0) {
+            slotsHtml += `<div style="width: ${wordSpaceW}px;"></div>`;
+          }
+          for (let i = 0; i < w.length; i++) {
+            const ch = w[i];
+            const isAlpha = /^[A-Z]$/.test(ch);
+            const num = isAlpha ? (ch.charCodeAt(0) - 64) : ch;
+            slotsHtml += `
+              <div class="clue7-ans-slot" style="margin: 0 ${slotMargin}px;">
+                <span class="clue7-ans-letter ${isAnswer ? 'puzzle-ans-highlight' : ''}" style="font-size: ${ansSize}px; bottom: calc(100% + ${ansBottomGap}px); ${isAnswer ? 'display:block;' : 'display:none;'}">${isAnswer ? ch : ''}</span>
+                <div class="clue7-ans-dash" style="width: ${dashW}px; height: ${dashH}px; margin-bottom: ${dashMb}px;"></div>
+                <span class="clue7-ans-num" style="font-size: ${numSize}px;">${num}</span>
+              </div>
+            `;
+          }
+        });
 
         const size = 330;
         const cx = size / 2;
@@ -12897,8 +12926,8 @@ When it's time to eat.</div>
           <div class="clue-card-content" style="position: relative; width: 100%; height: 100%;">
             ${this.renderClueHeader(clueNum || 5, `You are the best!<br> Follow the numbers and <br>you will know where to go next!`, theme)}
 
-            <!-- Answer Slots Section (Auto-scaled for up to 10 letters) -->
-            <div class="clue7-answers-wrap" style="transform: translate(-50%, 219px) scale(${slotScale}); transform-origin: center center;">
+            <!-- Answer Slots Section (Auto-scaled for up to 14 letters without pre-transform overflow) -->
+            <div class="clue7-answers-wrap" style="transform: translateY(${topY}px);">
               ${slotsHtml}
             </div>
 

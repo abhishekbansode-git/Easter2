@@ -148,6 +148,8 @@
       display: flex;
       min-height: 100vh;
       width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
     }
 
     /* Left Sidebar */
@@ -621,6 +623,9 @@
       display: flex;
       flex-direction: column;
       min-height: calc(100vh - 42px);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       box-sizing: border-box;
     }
 
@@ -648,12 +653,16 @@
     /* Print Layout Card Details & Indicators */
     .theme-info {
       margin-bottom: 12px;
+      min-width: 0;
+      width: 100%;
     }
 
     .theme-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 4px;
     }
 
@@ -662,6 +671,7 @@
       font-size: 1.2rem;
       font-weight: 800;
       color: #1e1b4b;
+      min-width: 0;
     }
 
     .theme-desc {
@@ -794,7 +804,29 @@
       transition: transform 0.08s ease-out;
     }
 
-    @media (max-width: 860px) {
+    @media (min-width: 1025px) and (max-width: 1380px) {
+      .app-sidebar {
+        width: 235px;
+        min-width: 235px;
+        max-width: 235px;
+        padding: 18px 12px;
+      }
+      .sidebar-brand {
+        gap: 8px;
+      }
+      .brand-badge-icon {
+        font-size: 1.55rem;
+      }
+      .brand-title {
+        font-size: 1.06rem;
+      }
+      .step3-control-column {
+        flex: 0 1 320px;
+        width: 320px;
+      }
+    }
+
+    @media (max-width: 1024px) {
       .app-layout {
         flex-direction: column;
       }
@@ -964,10 +996,12 @@
         display: none;
       }
       .app-main {
-        padding: 12px 14px 40px;
+        padding: 10px 10px 36px;
+        min-width: 0;
+        max-width: 100%;
       }
       .step-panel {
-        padding: 16px 12px;
+        padding: 14px 12px;
         min-height: auto !important;
         height: auto !important;
       }
@@ -981,6 +1015,12 @@
       }
       #panel-step-1 {
         height: auto !important;
+        min-height: auto !important;
+      }
+      .spots-list {
+        grid-template-rows: repeat(8, minmax(46px, auto));
+        height: auto !important;
+        min-height: 0 !important;
       }
       .action-bar {
         flex-direction: column;
@@ -990,26 +1030,8 @@
       .btn-primary {
         justify-content: center;
       }
-      .spots-scroll-viewport {
-        overflow: visible;
-        display: block;
-        height: auto;
-      }
-      .spots-list {
-        grid-auto-flow: row;
-        grid-template-rows: none;
-        grid-template-columns: 1fr !important;
-        grid-auto-columns: auto !important;
-        gap: 10px;
-        width: 100% !important;
-        height: auto !important;
-        min-height: 0 !important;
-      }
-      .step1-scroll-arrow {
-        display: none !important;
-      }
       .spot-card {
-        padding: 10px 12px;
+        padding: 8px 10px;
       }
     }
 
@@ -1182,6 +1204,8 @@
     }
 
     .spot-card {
+      container-type: inline-size;
+      container-name: spotcard;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -1295,6 +1319,10 @@
       transition: color 0.15s ease;
       flex-shrink: 0;
       user-select: none;
+      touch-action: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .spot-drag-handle:hover {
@@ -1303,6 +1331,12 @@
 
     .spot-drag-handle:active {
       cursor: grabbing;
+    }
+
+    .spot-drag-handle:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 1px;
+      color: var(--primary-color);
     }
 
     .spot-meta-col {
@@ -1322,6 +1356,7 @@
       padding: 2px 7px;
       letter-spacing: 0.1px;
       white-space: nowrap;
+      touch-action: none;
     }
 
     /* Dynamic Mapping Toast Notification */
@@ -1564,6 +1599,38 @@
       transform: translateY(0);
     }
 
+    @container spotcard (max-width: 385px) {
+      .spot-drag-handle {
+        padding: 2px;
+        font-size: 1.15rem;
+      }
+      .spot-badge {
+        padding: 2px 6px;
+        font-size: 0.72rem;
+      }
+      .spot-actions {
+        gap: 3px;
+      }
+      .spot-btn {
+        width: 20px;
+        height: 20px;
+        font-size: 0.65rem;
+      }
+    }
+
+    @container spotcard (max-width: 309px) {
+      .spot-badge-prefix {
+        display: none;
+      }
+    }
+
+    @container spotcard (max-width: 295px) {
+      .spot-btn-up,
+      .spot-btn-down {
+        display: none !important;
+      }
+    }
+
     @media (max-width: 650px) {
       .step1-top-bar {
         gap: 8px;
@@ -1591,6 +1658,7 @@
         order: 3;
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 8px;
         margin-top: 6px;
       }
@@ -1601,43 +1669,68 @@
         font-size: 0.78rem;
         white-space: nowrap;
       }
+      .spots-list {
+        grid-auto-flow: row;
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-auto-columns: auto !important;
+        gap: 10px;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
       .spot-card {
         display: flex;
         flex-wrap: nowrap;
         align-items: center;
-        gap: 8px;
-        padding: 8px 10px;
+        gap: 5px;
+        padding: 7px 8px;
         border-radius: 10px;
+        height: auto;
+        min-height: 44px;
       }
       .spot-drag-handle {
-        display: none !important;
+        order: 0;
+        display: inline-flex;
+        min-width: 22px;
+        min-height: 28px;
+        padding: 2px;
+        font-size: 1.15rem;
+        color: #94a3b8;
       }
       .spot-meta-col {
         order: 1;
         flex-shrink: 0;
         min-width: 0;
+        margin-right: 0;
         display: flex;
         align-items: center;
       }
       .spot-badge {
-        font-size: 0.76rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 26px;
+        font-size: 0.74rem;
         font-weight: 800;
         padding: 4px 7px;
         border-radius: 6px;
         white-space: nowrap;
+        touch-action: none;
       }
       .spot-input-wrap {
         order: 2;
-        flex: 1;
-        min-width: 0;
+        flex: 1 1 0%;
         width: auto;
+        min-width: 0;
+        height: auto;
         margin: 0;
       }
       .spot-input {
         min-height: 36px;
         height: 36px;
-        font-size: 0.92rem;
-        padding: 6px 10px;
+        font-size: 0.9rem;
+        padding: 6px 8px;
         border-radius: 8px;
         background: #f8fafc;
         width: 100%;
@@ -1656,10 +1749,10 @@
         display: none !important;
       }
       .spot-btn {
-        width: 34px;
-        height: 34px;
-        min-width: 34px;
-        font-size: 0.88rem;
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        font-size: 0.85rem;
         border-radius: 8px;
       }
 
@@ -1759,6 +1852,8 @@
       box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
       position: relative;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       box-sizing: border-box;
     }
 
@@ -1799,6 +1894,7 @@
       max-height: 285px;
       aspect-ratio: 210 / 297;
       width: auto;
+      max-width: 96%;
       background: white;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
@@ -1939,7 +2035,7 @@
       box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
       position: relative;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       padding: 8px;
       gap: 10px;
       box-sizing: border-box;
@@ -1956,6 +2052,8 @@
       padding: 6px 4px;
       position: relative;
       background: #fafafa;
+      min-width: 0;
+      overflow: hidden;
       box-sizing: border-box;
     }
 
@@ -2008,40 +2106,6 @@
       border: 1px solid #a7f3d0;
     }
 
-    .paper-size-picker {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #f8fafc;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1.5px solid #e2e8f0;
-    }
-
-    .paper-size-btn {
-      padding: 4px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      background: transparent;
-      color: #64748b;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .paper-size-btn:hover {
-      color: #1e293b;
-      background: #ffffff;
-    }
-
-    .paper-size-btn.active {
-      background: #ffffff;
-      color: var(--primary-color);
-      border-color: #cbd5e1;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-
     .print-instructions-box {
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
@@ -2073,6 +2137,146 @@
       font-size: 0.82rem;
       color: #64748b;
       line-height: 1.4;
+    }
+
+    /* Slow-Internet Loading Overlays (Step 2 Card + Step 3 Download) */
+    .step2-preview-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .step3-print-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .loading-overlay-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      width: min(320px, 100%);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .loading-overlay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .loading-overlay-title {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .loading-overlay-pct {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      white-space: nowrap;
+    }
+
+    .loading-overlay-sub {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.45;
+      margin: 8px 0 0;
+      text-align: left;
+    }
+
+    .loading-overlay-count {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #64748b;
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .loading-overlay-track {
+      width: 100%;
+      height: 8px;
+      background: #ede9fe;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .loading-overlay-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7c3aed, #a855f7);
+      transition: width 0.18s ease;
+    }
+
+    .loading-overlay-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .loading-overlay-btn {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .loading-overlay-btn:hover {
+      background: #f8fafc;
+    }
+
+    .loading-overlay-btn.primary {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: #ffffff;
+    }
+
+    .loading-overlay-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    @media print {
+      .step2-preview-overlay,
+      .step3-print-overlay {
+        display: none !important;
+      }
     }
 
                             /* Print Root styles (off-screen pre-rendered for instant snap download) */
@@ -2197,7 +2401,7 @@
         break-after: auto !important;
       }
 
-      /* Exact physical page sizes per paper selection */
+      /* Exact A4 physical page size */
       .paper-a4.layout-portrait .print-page {
         width: 210mm !important;
         height: 297mm !important;
@@ -2205,17 +2409,6 @@
         max-height: 297mm !important;
         position: relative !important;
         display: block !important;
-      }
-      .paper-letter.layout-portrait .print-page {
-        width: 100vw !important;
-        height: 100vh !important;
-        max-width: 100vw !important;
-        max-height: 100vh !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
       }
 
       /* Portrait: Exact 1:1 match with Step 2 Studio Canvas (Full-Bleed, Zero Shift) */
@@ -2246,23 +2439,6 @@
         left: 0 !important;
         transform: scale(1.65354) !important;
         transform-origin: 0 0 !important;
-      }
-      .paper-letter.layout-portrait .card-scaler-portrait {
-        position: relative !important;
-        width: 480px !important;
-        height: 679px !important;
-        max-width: 480px !important;
-        max-height: 679px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        transform: scale(1.555) !important;
-        transform-origin: center center !important;
-        flex-shrink: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        top: auto !important;
-        left: auto !important;
       }
       .card-scaler-portrait .clue-card-paper {
         width: 480px !important;
@@ -2316,9 +2492,6 @@
         flex-shrink: 0 !important;
         overflow: hidden !important;
         contain: strict !important;
-      }
-      .paper-letter .card-scaler-landscape {
-        transform: scale(1.11) !important;
       }
       .paper-a4 .card-scaler-landscape {
         transform: scale(1.14) !important;
@@ -2544,8 +2717,9 @@
     /* Theme Selector 2x2 Grid in Step 3 */
     .step3-theme-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+      width: 100%;
     }
 
     .step3-theme-btn {
@@ -2562,6 +2736,9 @@
       user-select: none;
       position: relative;
       overflow: hidden;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
     }
 
     .step3-theme-btn:hover {
@@ -2622,11 +2799,12 @@
 
     .step3-theme-name {
       font-family: var(--font-title);
-      font-size: 0.82rem;
+      font-size: clamp(0.73rem, 2.3vw, 0.82rem);
       font-weight: 800;
       color: #1e1b4b;
-      white-space: nowrap;
+      white-space: normal;
       line-height: 1.18;
+      overflow-wrap: break-word;
     }
 
     .step3-theme-sub {
@@ -2810,29 +2988,35 @@
     /* Segmented Mode Switch */
     .deck-mode-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       background: #f1f5f9;
       padding: 4px;
       border-radius: 12px;
       gap: 4px;
       border: 1px solid #e2e8f0;
+      width: 100%;
+      box-sizing: border-box;
     }
 
     .deck-mode-switch .preview-mode-btn {
       border: none;
       background: transparent;
-      padding: 10px 12px;
+      padding: 10px 10px;
       border-radius: 8px;
       font-family: var(--font-title);
-      font-size: 0.86rem;
+      font-size: clamp(0.74rem, 2.4vw, 0.86rem);
       font-weight: 800;
       color: #64748b;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      white-space: nowrap;
+      gap: 6px;
+      min-width: 0;
+      width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -3185,7 +3369,7 @@
       50% { opacity: 0.6; transform: scale(0.85); }
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 950px) {
       #panel-step-1,
       #panel-step-2,
       #panel-step-3 {
@@ -3222,11 +3406,15 @@
       .spots-list {
         grid-auto-flow: row;
         grid-template-rows: none;
-        grid-template-columns: 1fr !important;
         grid-auto-columns: auto !important;
+        gap: 10px;
         width: 100% !important;
         height: auto !important;
         min-height: 0 !important;
+      }
+      .spot-card {
+        height: auto;
+        min-height: 46px;
       }
       .step1-scroll-arrow {
         display: none !important;
@@ -3331,6 +3519,9 @@
 
       .step3-studio-mat {
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
         padding: 12px 8px;
         border-radius: 16px;
         overflow: hidden;
@@ -3346,6 +3537,12 @@
       .step3-card-column .clue-card-paper {
         transform-origin: top left;
         margin: 0;
+      }
+    }
+
+    @media (min-width: 651px) and (max-width: 950px) {
+      .spots-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
     }
 
@@ -3430,27 +3627,74 @@
         font-size: 0.92rem;
       }
 
+      #panel-step-1,
+      #panel-step-2,
+      #panel-step-3 {
+        padding: 14px 12px 18px;
+      }
+
+      .step3-deck-card {
+        padding: 12px;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      .step3-theme-btn {
+        padding: 9px 18px 9px 9px;
+        gap: 7px;
+      }
+
+      .step3-theme-icon-box {
+        font-size: 1.25rem;
+      }
+
+      .deck-mode-switch .preview-mode-btn {
+        padding: 8px 6px;
+        font-size: clamp(0.71rem, 2.8vw, 0.8rem);
+        gap: 4px;
+      }
+
       .print-options-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
       }
 
       .print-layout-card {
-        padding: 20px;
+        padding: clamp(12px, 3.8vw, 20px);
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .print-layout-card .theme-title {
+        font-size: clamp(1rem, 4.2vw, 1.18rem) !important;
+      }
+
+      .print-layout-card .sheet-count-pill {
+        flex-shrink: 0;
+        white-space: nowrap;
       }
 
       .print-diagram-box {
-        height: 260px;
+        height: clamp(175px, 52vw, 260px);
+        padding: 8px 10px;
       }
 
       .diagram-sheet-portrait {
-        width: 165px;
-        height: 215px;
+        width: min(165px, 100%);
+        height: auto;
+        max-height: 100%;
+        aspect-ratio: 210 / 297;
       }
 
       .diagram-sheet-landscape {
-        width: 275px;
-        height: 185px;
+        width: min(275px, 100%);
+        max-width: 100%;
+        height: auto;
+        aspect-ratio: 297 / 210;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px;
+        padding: 6px;
       }
     }
 
@@ -8115,7 +8359,7 @@
                 maxlength="10"
                 oninput="handleLiveSpotInput(this.value)"
                 onkeydown="handleLocationKeydown(event, getMaxLocationLength(currentPreviewClue), document.getElementById('preview-clue-limit-badge'))"
-                onblur="hideLimitNotice(document.getElementById('preview-clue-limit-badge'), this)"
+                onblur="finalizeLiveSpotInput(); hideLimitNotice(document.getElementById('preview-clue-limit-badge'), this)"
               >
               <span id="preview-clue-limit-badge" class="limit-notice-badge"></span>
             </div>
@@ -8191,6 +8435,23 @@
 
                 <!-- Dynamic Card Content -->
                 <div id="clue-preview-content-root" style="position:absolute; inset:0; width:100%; height:100%; z-index:5;">
+                </div>
+              </div>
+            </div>
+            <!-- Step 2 Slow-Internet Card Overlay -->
+            <div class="step2-preview-overlay" id="step2-preview-overlay" aria-live="polite">
+              <div class="loading-overlay-card">
+                <div class="loading-overlay-head">
+                  <span class="loading-overlay-title" id="step2-overlay-title">Loading graphics...</span>
+                  <span class="loading-overlay-pct" id="step2-overlay-pct">0%</span>
+                </div>
+                <div class="loading-overlay-track" id="step2-overlay-track">
+                  <div class="loading-overlay-fill" id="step2-overlay-fill"></div>
+                </div>
+                <div class="loading-overlay-count" id="step2-overlay-count" style="display:none;"></div>
+                <p class="loading-overlay-sub" id="step2-overlay-sub" style="display:none;"></p>
+                <div class="loading-overlay-actions" id="step2-overlay-actions">
+                  <button type="button" class="loading-overlay-btn" onclick="cancelStep2PreviewLoad()">Close</button>
                 </div>
               </div>
             </div>
@@ -8422,7 +8683,6 @@ const EmbeddedAssets = {
           v: 1,
           selectedTheme: AppState.selectedTheme || 1,
           layout: (typeof PrintState !== 'undefined' && PrintState.layout) ? PrintState.layout : 'portrait',
-          paperSize: (typeof PrintState !== 'undefined' && PrintState.paperSize) ? PrintState.paperSize : 'a4',
           clues: huntClues.map(c => ({
             location: typeof c.location === 'string' ? c.location : '',
             placeholder: typeof c.placeholder === 'string' ? c.placeholder : '',
@@ -8675,7 +8935,7 @@ const EmbeddedAssets = {
         return huntClues.filter(c => {
           if (c.disabled) return false;
           if (c.isStatic) return c.staticChecked !== false;
-          return (c.location || '').trim().length > 0;
+          return getLetterCount(c.location) > 0;
         });
       }
       return DEFAULT_HUNT_CLUES;
@@ -8686,9 +8946,65 @@ const EmbeddedAssets = {
       return str.replace(/[^a-zA-Z]/g, '').length;
     }
 
+    function sanitizeLocationInput(str) {
+      return (str || '').replace(/[^a-zA-Z ]/g, '');
+    }
+
+    function normalizeLocationCanonical(str) {
+      return sanitizeLocationInput(str).trim().replace(/\s+/g, ' ');
+    }
+
+    function getInvalidLocationMessage(rawValue) {
+      return /[0-9]/.test(rawValue || '')
+        ? "Numbers are not allowed in hiding spots. Use letters only."
+        : "Only English letters (A–Z) and spaces are allowed in hiding spots.";
+    }
+
+    function canonicalizeNonStaticLocations() {
+      let changed = false;
+      huntClues.forEach(c => {
+        if (!c.isStatic) {
+          const next = normalizeLocationCanonical(c.location);
+          if (next !== c.location) {
+            c.location = next;
+            changed = true;
+          }
+        }
+      });
+      return changed;
+    }
+
+    function getUniqueLetterCount(str) {
+      const cleaned = (str || '').toUpperCase().replace(/[^A-Z]/g, '');
+      return new Set(cleaned.split('')).size;
+    }
+
+    function limitToMaxUniqueLetters(str, maxUnique) {
+      if (!str) return '';
+      const seen = new Set();
+      let result = '';
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (/[a-zA-Z]/.test(ch)) {
+          const up = ch.toUpperCase();
+          if (!seen.has(up)) {
+            if (seen.size >= maxUnique) break;
+            seen.add(up);
+          }
+        }
+        result += ch;
+      }
+      return result;
+    }
+
     function hasConsecutiveDuplicateLetters(str) {
       const cleaned = (str || '').toUpperCase().replace(/[^A-Z]/g, '');
       return /([A-Z])\1/.test(cleaned);
+    }
+
+    function hasAnyDuplicateLetter(str) {
+      const cleaned = (str || '').toUpperCase().replace(/[^A-Z]/g, '');
+      return getUniqueLetterCount(cleaned) < cleaned.length;
     }
 
     function stripConsecutiveDuplicateLetters(str) {
@@ -8707,49 +9023,34 @@ const EmbeddedAssets = {
       return result;
     }
 
-    function isFeasibleAvoidingNoRepeat(words, pool) {
+    function canWordUseSlot(word, slot) {
+      if (slot.maxLen < word.len) return false;
+      if (slot.noRepeat && word.hasDouble) return false;
+      if (slot.noAnyDup && word.hasAnyDup) return false;
+      if (slot.maxUniqueLen && word.uniqueLen > slot.maxUniqueLen) return false;
+      return true;
+    }
+
+    function isFeasibleMapping(words, pool) {
       if (words.length > pool.length) return false;
       if (words.length === 0) return true;
-
-      const regularSlots = [];
-      const noRepeatSlots = [];
-      for (let i = 0; i < pool.length; i++) {
-        if (pool[i].noRepeat) noRepeatSlots.push(pool[i]);
-        else regularSlots.push(pool[i]);
-      }
-      regularSlots.sort((a, b) => b.maxLen - a.maxLen);
-      noRepeatSlots.sort((a, b) => b.maxLen - a.maxLen);
-
-      const maxRestrictedCap = noRepeatSlots.length > 0 ? noRepeatSlots[0].maxLen : 0;
-      const longWords = [];
-      const otherWords = [];
-      for (let i = 0; i < words.length; i++) {
-        if (words[i].len > maxRestrictedCap) longWords.push(words[i]);
-        else otherWords.push(words[i]);
-      }
-
-      longWords.sort((a, b) => b.len - a.len);
-      if (longWords.length > regularSlots.length) return false;
-      for (let i = 0; i < longWords.length; i++) {
-        if (regularSlots[i].maxLen < longWords[i].len) return false;
-      }
-
-      const remRegular = regularSlots.slice(longWords.length);
-      const cleanWords = otherWords.filter(w => !w.hasDouble).sort((a, b) => b.len - a.len);
-      const doubleWords = otherWords.filter(w => w.hasDouble);
-
-      let cIdx = 0;
-      for (let i = 0; i < noRepeatSlots.length; i++) {
-        const cap = noRepeatSlots[i].maxLen;
-        if (cIdx < cleanWords.length && cleanWords[cIdx].len <= cap) {
-          cIdx++;
+      const matchSlot = new Array(pool.length).fill(-1);
+      function tryAssign(wIdx, visited) {
+        const w = words[wIdx];
+        for (let sIdx = 0; sIdx < pool.length; sIdx++) {
+          if (visited[sIdx] || !canWordUseSlot(w, pool[sIdx])) continue;
+          visited[sIdx] = 1;
+          if (matchSlot[sIdx] === -1 || tryAssign(matchSlot[sIdx], visited)) {
+            matchSlot[sIdx] = wIdx;
+            return true;
+          }
         }
+        return false;
       }
-
-      const remainingWords = cleanWords.slice(cIdx).concat(doubleWords).sort((a, b) => b.len - a.len);
-      if (remainingWords.length > remRegular.length) return false;
-      for (let i = 0; i < remainingWords.length; i++) {
-        if (remRegular[i].maxLen < remainingWords[i].len) return false;
+      for (let wIdx = 0; wIdx < words.length; wIdx++) {
+        if (!tryAssign(wIdx, new Uint8Array(pool.length))) {
+          return false;
+        }
       }
       return true;
     }
@@ -8782,6 +9083,8 @@ const EmbeddedAssets = {
       if (staticMatch) return staticMatch.maxLen;
 
       const candHasDouble = hasConsecutiveDuplicateLetters(locToCheck);
+      const candHasAnyDup = hasAnyDuplicateLetter(locToCheck);
+      const candUniqueLen = getUniqueLetterCount(locToCheck);
       const activeClues = huntClues.filter(c => !c.disabled);
       const otherWords = [];
       activeClues.forEach(c => {
@@ -8792,28 +9095,37 @@ const EmbeddedAssets = {
         if (MASTER_STATIC_PUZZLES.some(sp => sp.location === loc.toUpperCase() || (sp.aliases && sp.aliases.includes(loc.toUpperCase())))) return;
         const ll = getLetterCount(loc);
         if (ll > 0) {
-          otherWords.push({ len: ll, hasDouble: hasConsecutiveDuplicateLetters(loc) });
+          otherWords.push({
+            len: ll,
+            hasDouble: hasConsecutiveDuplicateLetters(loc),
+            hasAnyDup: hasAnyDuplicateLetter(loc),
+            uniqueLen: getUniqueLetterCount(loc)
+          });
         }
       });
 
       const fullPool = MASTER_DYNAMIC_PUZZLES.map(p => ({
         puzzleId: p.puzzleId,
         maxLen: p.maxLen,
-        noRepeat: p.puzzleId === 21
-      })).sort((a, b) => b.maxLen - a.maxLen || (a.noRepeat ? 1 : 0) - (b.noRepeat ? 1 : 0));
+        noRepeat: p.puzzleId === 21,
+        maxUniqueLen: p.puzzleId === 21 ? 9 : 0,
+        noAnyDup: p.puzzleId === 20
+      })).sort((a, b) => b.maxLen - a.maxLen || ((a.noRepeat || a.noAnyDup || a.maxUniqueLen) ? 1 : 0) - ((b.noRepeat || b.noAnyDup || b.maxUniqueLen) ? 1 : 0));
 
       for (let i = 0; i < fullPool.length; i++) {
         const cand = fullPool[i];
         if (cand.noRepeat && candHasDouble) continue;
+        if (cand.noAnyDup && candHasAnyDup) continue;
+        if (cand.maxUniqueLen && candUniqueLen > cand.maxUniqueLen) continue;
         const poolAfter = fullPool.slice(0, i).concat(fullPool.slice(i + 1));
-        if (isFeasibleAvoidingNoRepeat(otherWords, poolAfter)) {
+        if (isFeasibleMapping(otherWords, poolAfter)) {
           return cand.maxLen;
         }
       }
       for (let i = 0; i < fullPool.length; i++) {
         const cand = fullPool[i];
         const poolAfter = fullPool.slice(0, i).concat(fullPool.slice(i + 1));
-        if (isFeasibleAvoidingNoRepeat(otherWords, poolAfter)) {
+        if (isFeasibleMapping(otherWords, poolAfter)) {
           return cand.maxLen;
         }
       }
@@ -8826,7 +9138,9 @@ const EmbeddedAssets = {
 
       const availDynamic = MASTER_DYNAMIC_PUZZLES.map(p => ({
         ...p,
-        noRepeat: p.puzzleId === 21
+        noRepeat: p.puzzleId === 21,
+        maxUniqueLen: p.puzzleId === 21 ? 9 : 0,
+        noAnyDup: p.puzzleId === 20
       }));
       const availStatic = MASTER_STATIC_PUZZLES.map(p => ({ ...p }));
       const assigned = new Map(); // clue -> puzzle
@@ -8847,8 +9161,8 @@ const EmbeddedAssets = {
         }
       });
 
-      // PREFERENCE 2: Dynamic Puzzle Freeflow Matching (Smallest available puzzle first, avoiding Clue 21 for double letters)
-      availDynamic.sort((a, b) => a.maxLen - b.maxLen || a.puzzleId - b.puzzleId);
+      // PREFERENCE 2: Dynamic Puzzle Freeflow Matching (Smallest available puzzle first, respecting Puzzle 20 & 21 constraints)
+      availDynamic.sort((a, b) => a.maxLen - b.maxLen || ((b.noRepeat || b.noAnyDup || b.maxUniqueLen) ? 1 : 0) - ((a.noRepeat || a.noAnyDup || a.maxUniqueLen) ? 1 : 0) || a.puzzleId - b.puzzleId);
 
       const wordsInfo = [];
       activeClues.forEach(c => {
@@ -8859,15 +9173,18 @@ const EmbeddedAssets = {
             clue: c,
             len: wlen,
             hasDouble: hasConsecutiveDuplicateLetters(c.location),
+            hasAnyDup: hasAnyDuplicateLetter(c.location),
+            uniqueLen: getUniqueLetterCount(c.location),
             origIndex: huntClues.indexOf(c)
           });
         }
       });
 
-      // Sort words ASCENDING by length (small to large); double-letter words first within same length
-      wordsInfo.sort((a, b) => a.len - b.len || (b.hasDouble ? 1 : 0) - (a.hasDouble ? 1 : 0) || a.origIndex - b.origIndex);
+      // Sort words ASCENDING by length (small to large); constrained words first within same length
+      const constraintScore = (w) => (w.hasAnyDup ? 4 : 0) + (w.hasDouble ? 2 : 0) + (w.uniqueLen > 9 ? 1 : 0);
+      wordsInfo.sort((a, b) => a.len - b.len || constraintScore(b) - constraintScore(a) || a.origIndex - b.origIndex);
 
-      // Best-fit while keeping Clue 21 (Arrow Grid) free from consecutive duplicate letters
+      // Best-fit while keeping Clue 20 free from any duplicate letters and Clue 21 free from consecutive duplicates / >9 unique letters
       wordsInfo.forEach((item, wIdx) => {
         if (!availDynamic.length) return;
         const wlen = item.len;
@@ -8876,18 +9193,16 @@ const EmbeddedAssets = {
 
         for (let i = 0; i < availDynamic.length; i++) {
           const p = availDynamic[i];
-          if (p.maxLen < wlen) continue;
-          if (item.hasDouble && p.noRepeat) continue;
+          if (!canWordUseSlot(item, p)) continue;
           const poolAfter = availDynamic.slice(0, i).concat(availDynamic.slice(i + 1));
-          if (isFeasibleAvoidingNoRepeat(restWords, poolAfter)) {
+          if (isFeasibleMapping(restWords, poolAfter)) {
             chosenIdx = i;
             break;
           }
         }
         if (chosenIdx === -1) {
           for (let i = 0; i < availDynamic.length; i++) {
-            const p = availDynamic[i];
-            if (p.maxLen >= wlen && !(item.hasDouble && p.noRepeat)) {
+            if (canWordUseSlot(item, availDynamic[i])) {
               chosenIdx = i;
               break;
             }
@@ -8902,13 +9217,11 @@ const EmbeddedAssets = {
           }
         }
         if (chosenIdx === -1) {
-          // If word exceeds all available puzzle sizes, choose the largest available (prefer non-21 for double letters)
-          if (item.hasDouble) {
-            for (let i = availDynamic.length - 1; i >= 0; i--) {
-              if (!availDynamic[i].noRepeat) {
-                chosenIdx = i;
-                break;
-              }
+          for (let i = availDynamic.length - 1; i >= 0; i--) {
+            const p = availDynamic[i];
+            if (!(item.hasDouble && p.noRepeat) && !(item.hasAnyDup && p.noAnyDup) && !(p.maxUniqueLen && item.uniqueLen > p.maxUniqueLen)) {
+              chosenIdx = i;
+              break;
             }
           }
           if (chosenIdx === -1) chosenIdx = availDynamic.length - 1;
@@ -8946,6 +9259,13 @@ const EmbeddedAssets = {
       });
     }
 
+    function formatSpotBadgeHtml(numOrDash, isActive) {
+      if (!isActive && numOrDash === '—') {
+        return '<span class="spot-badge-prefix">Clue </span>—';
+      }
+      return `<span class="spot-badge-prefix">Clue #</span>${numOrDash}`;
+    }
+
     function updateSpotsListDOMInPlace(focusedIndex) {
       let slotNumber = 0;
       huntClues.forEach((item, i) => {
@@ -8955,7 +9275,7 @@ const EmbeddedAssets = {
         if (!card) return;
 
         const isNotExplicitlyDisabled = !item.disabled;
-        const hasText = (item.location || '').trim().length > 0;
+        const hasText = getLetterCount(item.location) > 0;
         const isActiveInHunt = isNotExplicitlyDisabled && hasText;
 
         if (isActiveInHunt) slotNumber++;
@@ -8963,15 +9283,15 @@ const EmbeddedAssets = {
         if (!isNotExplicitlyDisabled) {
           card.classList.add('is-disabled');
           card.classList.remove('is-dimmed');
-          if (badge) badge.textContent = `Clue #${i + 1}`;
+          if (badge) badge.innerHTML = formatSpotBadgeHtml(i + 1, false);
         } else if (!hasText) {
           card.classList.remove('is-disabled');
           card.classList.add('is-dimmed');
-          if (badge) badge.textContent = 'Clue —';
+          if (badge) badge.innerHTML = formatSpotBadgeHtml('—', false);
         } else {
           card.classList.remove('is-disabled');
           card.classList.remove('is-dimmed');
-          if (badge) badge.textContent = `Clue #${slotNumber}`;
+          if (badge) badge.innerHTML = formatSpotBadgeHtml(slotNumber, true);
         }
 
         const maxCap = isNotExplicitlyDisabled ? getMaxAvailableCapacityForSpot(i) : (item.maxLen || 15);
@@ -9005,7 +9325,7 @@ const EmbeddedAssets = {
       if (confirm(`Reset back to the ${DEFAULT_HUNT_CLUES.length} default clues and spots?`)) {
         huntClues = DEFAULT_HUNT_CLUES.map(item => ({
           ...item,
-          selectedForHunt: !item.disabled && (item.location || '').trim().length > 0
+          selectedForHunt: !item.disabled && getLetterCount(item.location) > 0
         }));
         recalculateDynamicClueMapping();
         syncHidingSpots();
@@ -9101,16 +9421,19 @@ const EmbeddedAssets = {
         return;
       }
 
-      // Block number keys (0-9) completely from hiding spot inputs
-      if (/^[0-9]$/.test(e.key)) {
+      // Allow only ASCII English letters (A-Z / a-z) and spaces in hiding spot inputs
+      if (e.key.length === 1 && !/^[a-zA-Z ]$/.test(e.key)) {
         e.preventDefault();
+        if (isStep2 && badgeEl) {
+          showLimitNoticeTemporarily(badgeEl, e.target, 'Letters A–Z only', 1500, true);
+        }
         if (typeof showMappingToast === 'function') {
-          showMappingToast("Numbers are not allowed in hiding spots. Use letters only.");
+          showMappingToast(getInvalidLocationMessage(e.key));
         }
         return;
       }
 
-      if (e.key.length !== 1 || e.key === ' ' || !/^[a-zA-Z]$/.test(e.key)) {
+      if (e.key.length !== 1 || e.key === ' ') {
         return;
       }
 
@@ -9144,10 +9467,20 @@ const EmbeddedAssets = {
         const activeClues = getActiveHuntClues();
         const activeItem = activeClues[currentPreviewClue - 1] || huntClues[currentPreviewClue - 1] || DEFAULT_HUNT_CLUES[currentPreviewClue - 1];
         const puzzleId = activeItem ? activeItem.puzzleId : currentPreviewClue;
-        if (puzzleId === 21 && hasConsecutiveDuplicateLetters(nextVal)) {
-          e.preventDefault();
-          if (badgeEl) {
-            showLimitNoticeTemporarily(badgeEl, e.target, 'Double letters not allowed', 1800, true);
+        if (puzzleId === 21) {
+          if (hasConsecutiveDuplicateLetters(nextVal)) {
+            e.preventDefault();
+            if (badgeEl) {
+              showLimitNoticeTemporarily(badgeEl, e.target, 'Double letters not allowed', 1800, true);
+            }
+            return;
+          }
+          if (getUniqueLetterCount(nextVal) > 9) {
+            e.preventDefault();
+            if (badgeEl) {
+              showLimitNoticeTemporarily(badgeEl, e.target, 'Max 9 unique letters', 1800, true);
+            }
+            return;
           }
         }
       }
@@ -9168,13 +9501,15 @@ const EmbeddedAssets = {
       list.innerHTML = huntClues.map((item, i) => {
         const isDisabled = !!item.disabled;
         const maxCap = getMaxAvailableCapacityForSpot(i);
-        const hasText = (item.location || '').trim().length > 0;
+        const hasText = getLetterCount(item.location) > 0;
         const isActiveInHunt = !isDisabled && hasText;
 
         if (isActiveInHunt) {
           slotNumber++;
         }
-        const clueBadgeText = isActiveInHunt ? `Clue #${slotNumber}` : (isDisabled ? `Clue #${i + 1}` : 'Clue —');
+        const clueBadgeHtml = isActiveInHunt
+          ? formatSpotBadgeHtml(slotNumber, true)
+          : (isDisabled ? formatSpotBadgeHtml(i + 1, false) : formatSpotBadgeHtml('—', false));
 
         let cardClass = '';
         if (isDisabled) {
@@ -9194,9 +9529,12 @@ const EmbeddedAssets = {
           ondrop="handleDrop(event, ${i})"
           ondragend="handleDragEnd(event)"
         >
-          <div class="spot-drag-handle" title="Drag to reorder">⠿</div>
+          <div
+            class="spot-drag-handle"
+            ${isDisabled ? 'title="Reorder disabled" aria-disabled="true"' : `id="spot-drag-handle-${i}" role="button" tabindex="0" aria-label="Reorder slot ${i + 1}, use Up or Down arrow keys or drag" title="Drag to reorder (or press Up/Down arrows)" onpointerdown="handleTouchDragStart(event, ${i})" onkeydown="handleDragHandleKeydown(event, ${i})"`}
+          >⠿</div>
           <div class="spot-meta-col">
-            <div class="spot-badge" id="spot-badge-${i}">${clueBadgeText}</div>
+            <div class="spot-badge" id="spot-badge-${i}" ${isDisabled ? '' : `onpointerdown="handleTouchDragStart(event, ${i})"`}>${clueBadgeHtml}</div>
           </div>
           <div class="spot-input-wrap">
             <input
@@ -9207,7 +9545,7 @@ const EmbeddedAssets = {
               placeholder="${item.placeholder || `Location #${i + 1}`}"
               value="${escapeHtml(item.location)}"
               ${isDisabled ? 'readonly' : ''}
-              ${isDisabled ? '' : `oninput="updateSpot(${i}, this.value)" onkeydown="handleLocationKeydown(event, ${maxCap}, ${i})"`}
+              ${isDisabled ? '' : `oninput="updateSpot(${i}, this.value)" onkeydown="handleLocationKeydown(event, ${maxCap}, ${i})" onblur="finalizeSpotInput(${i})"`}
             >
           </div>
           <div class="spot-actions">
@@ -9262,18 +9600,23 @@ const EmbeddedAssets = {
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function updateSpot(index, value) {
       const item = huntClues[index];
       if (!item) return;
 
-      // Strip numbers if pasted or typed
-      value = (value || '').replace(/[0-9]/g, '');
+      const input = document.getElementById(`spot-input-${index}`);
+      const rawValue = value || '';
+      value = sanitizeLocationInput(rawValue);
+      const blockedInvalid = (value !== rawValue);
+      if (input && blockedInvalid) {
+        input.value = value;
+      }
 
       const maxCap = getMaxAvailableCapacityForSpot(index, value);
-      const input = document.getElementById(`spot-input-${index}`);
       
       let wasTruncated = false;
       const letters = getLetterCount(value);
@@ -9288,7 +9631,9 @@ const EmbeddedAssets = {
       updateSpotsListDOMInPlace(index);
       syncHidingSpots();
       
-      if (wasTruncated) {
+      if (blockedInvalid && typeof showMappingToast === 'function') {
+        showMappingToast(getInvalidLocationMessage(rawValue));
+      } else if (wasTruncated) {
         if (maxCap < 15) {
           showMappingToast(`All longer clue slots are in use. Maximum length available is ${maxCap} letters.`);
         } else {
@@ -9298,6 +9643,15 @@ const EmbeddedAssets = {
 
       if (currentActiveStep === 2 && typeof renderCurrentCluePreview === 'function') {
         renderCurrentCluePreview();
+      }
+    }
+
+    function finalizeSpotInput(index) {
+      const item = huntClues[index];
+      if (!item || item.isStatic || item.disabled) return;
+      const cleaned = normalizeLocationCanonical(item.location);
+      if (cleaned !== item.location) {
+        updateSpot(index, cleaned);
       }
     }
 
@@ -9312,6 +9666,21 @@ const EmbeddedAssets = {
       renderSpotsList();
       const el = document.getElementById(`spot-card-${target}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function handleDragHandleKeydown(e, index) {
+      if (!e) return;
+      let delta = 0;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') delta = -1;
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') delta = 1;
+      if (!delta) return;
+
+      e.preventDefault();
+      const target = index + delta;
+      if (target < 0 || target >= huntClues.length || (huntClues[target] && huntClues[target].disabled)) return;
+      moveSpot(index, delta);
+      const nextHandle = document.getElementById(`spot-drag-handle-${target}`);
+      if (nextHandle) nextHandle.focus();
     }
 
     let draggedIndex = null;
@@ -9349,6 +9718,111 @@ const EmbeddedAssets = {
       renderSpotsList();
     }
 
+    let touchDragState = null;
+
+    function cleanupTouchDrag() {
+      if (!touchDragState) return;
+      window.removeEventListener('pointermove', handleTouchDragMove);
+      window.removeEventListener('pointerup', handleTouchDragEnd);
+      window.removeEventListener('pointercancel', handleTouchDragCancel);
+      if (touchDragState.ghost && touchDragState.ghost.parentNode) {
+        touchDragState.ghost.parentNode.removeChild(touchDragState.ghost);
+      }
+      document.querySelectorAll('.spot-card').forEach(c => {
+        c.classList.remove('dragging', 'drag-over');
+      });
+      touchDragState = null;
+    }
+
+    function handleTouchDragStart(e, index) {
+      if (!e || e.pointerType === 'mouse') return;
+      const item = huntClues[index];
+      if (!item || item.disabled) return;
+      const card = document.getElementById(`spot-card-${index}`);
+      if (!card) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      cleanupTouchDrag();
+
+      const rect = card.getBoundingClientRect();
+      const ghost = card.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      ghost.style.position = 'fixed';
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.zIndex = '99999';
+      ghost.style.pointerEvents = 'none';
+      ghost.style.opacity = '0.92';
+      ghost.style.boxShadow = '0 14px 32px rgba(124, 58, 237, 0.28)';
+      ghost.style.borderColor = 'var(--primary-color)';
+      ghost.style.transform = 'scale(1.02)';
+      ghost.style.margin = '0';
+      document.body.appendChild(ghost);
+
+      card.classList.add('dragging');
+      touchDragState = {
+        index,
+        pointerId: e.pointerId,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        targetIndex: index,
+        ghost
+      };
+
+      window.addEventListener('pointermove', handleTouchDragMove, { passive: false });
+      window.addEventListener('pointerup', handleTouchDragEnd);
+      window.addEventListener('pointercancel', handleTouchDragCancel);
+    }
+
+    function handleTouchDragMove(e) {
+      if (!touchDragState || e.pointerId !== touchDragState.pointerId) return;
+      e.preventDefault();
+      const { ghost, offsetX, offsetY, index } = touchDragState;
+      if (ghost) {
+        ghost.style.left = `${e.clientX - offsetX}px`;
+        ghost.style.top = `${e.clientY - offsetY}px`;
+      }
+
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const overCard = el ? el.closest('.spot-card') : null;
+      let nextTarget = index;
+      document.querySelectorAll('.spot-card.drag-over').forEach(c => c.classList.remove('drag-over'));
+      if (overCard && overCard.id && overCard.id.startsWith('spot-card-') && !overCard.classList.contains('is-disabled')) {
+        const idx = parseInt(overCard.id.replace('spot-card-', ''), 10);
+        const enabledClues = huntClues.filter(c => !c.disabled);
+        if (!Number.isNaN(idx) && idx < enabledClues.length && huntClues[idx] && !huntClues[idx].disabled) {
+          nextTarget = idx;
+          if (idx !== index) overCard.classList.add('drag-over');
+        }
+      }
+      touchDragState.targetIndex = nextTarget;
+    }
+
+    function handleTouchDragEnd(e) {
+      if (!touchDragState || e.pointerId !== touchDragState.pointerId) return;
+      const { index, targetIndex } = touchDragState;
+      cleanupTouchDrag();
+      if (targetIndex !== index && targetIndex >= 0) {
+        const enabledClues = huntClues.filter(c => !c.disabled);
+        if (targetIndex < enabledClues.length && index < enabledClues.length) {
+          const moved = huntClues.splice(index, 1)[0];
+          huntClues.splice(targetIndex, 0, moved);
+          recalculateDynamicClueMapping();
+          syncHidingSpots();
+          renderSpotsList();
+        }
+      }
+    }
+
+    function handleTouchDragCancel(e) {
+      if (!touchDragState || e.pointerId !== touchDragState.pointerId) return;
+      cleanupTouchDrag();
+    }
+
     function handleDragEnd(e) {
       draggedIndex = null;
       document.querySelectorAll('.spot-card').forEach(c => {
@@ -9371,6 +9845,12 @@ const EmbeddedAssets = {
       document.querySelectorAll('.step-panel').forEach(p => p.style.display = 'none');
       const panel = document.getElementById(`panel-step-${stepNum}`);
       if (panel) panel.style.display = '';
+      if (stepNum !== 2 && typeof cancelStep2PreviewLoad === 'function') {
+        cancelStep2PreviewLoad();
+      }
+      if (stepNum !== 3 && typeof cancelStep3PrintOverlay === 'function') {
+        cancelStep3PrintOverlay();
+      }
       if (stepNum === 1) {
         renderSpotsList();
         setTimeout(updateStep1ColumnWidth, 30);
@@ -9397,10 +9877,13 @@ const EmbeddedAssets = {
     }
 
     function proceedToStep2() {
+      if (canonicalizeNonStaticLocations()) {
+        recalculateDynamicClueMapping();
+      }
       const validClues = huntClues.filter(c => {
         if (c.disabled) return false;
         if (c.isStatic) return c.staticChecked !== false;
-        return (c.location || '').trim().length > 0;
+        return getLetterCount(c.location) > 0;
       });
 
       if (validClues.length === 0) {
@@ -9426,28 +9909,39 @@ const EmbeddedAssets = {
     }
 
     function proceedToStep3() {
+      canonicalizeNonStaticLocations();
+      if (typeof currentActiveStep !== 'undefined' && currentActiveStep === 2) {
+        const currentActive = getActiveHuntClues();
+        const emptyIdx = currentActive.findIndex(c => !c.isStatic && getLetterCount(c.location) === 0);
+        if (emptyIdx !== -1) {
+          const clueNum = emptyIdx + 1;
+          alert(`Please enter an answer for Clue ${clueNum} before proceeding to download.`);
+          switchCluePreview(clueNum);
+          const input = document.getElementById('preview-clue-input');
+          if (input) {
+            input.focus();
+            input.select();
+          }
+          return;
+        }
+      }
+
       const validClues = huntClues.filter(c => {
         if (c.disabled) return false;
         if (c.isStatic) return c.staticChecked !== false;
-        return (c.location || '').trim().length > 0;
+        return getLetterCount(c.location) > 0;
       });
+      if (validClues.length === 0) {
+        alert('Please enter at least one hiding spot location!');
+        navigateToStep(1);
+        const firstInput = document.getElementById('spot-input-0');
+        if (firstInput) firstInput.focus();
+        return;
+      }
+
       huntClues.forEach(c => {
         c.selectedForHunt = validClues.includes(c);
       });
-
-      const activeClues = getActiveHuntClues();
-      const emptyIdx = activeClues.findIndex(c => !c.isStatic && !(c.location || '').trim());
-      if (emptyIdx !== -1) {
-        const clueNum = emptyIdx + 1;
-        alert(`Please enter an answer for Clue ${clueNum} before proceeding to download.`);
-        switchCluePreview(clueNum);
-        const input = document.getElementById('preview-clue-input');
-        if (input) {
-          input.focus();
-          input.select();
-        }
-        return;
-      }
       saveLocalHuntState();
       navigateToStep(3);
     }
@@ -10566,7 +11060,7 @@ const EmbeddedAssets = {
     const ClockCipher = {
       tableData: {
         block1: {
-          numbers: ["8", "2", "9", "4", "5", "11"],
+          numbers: ["1", "2", "9", "4", "5", "11"],
           letters: ["T", "R", "C", "O", "L", "N"]
         },
         block2: {
@@ -10577,7 +11071,7 @@ const EmbeddedAssets = {
 
       sinkTableData: {
         block1: {
-          numbers: ["8", "2", "9", "4", "5", "7"],
+          numbers: ["11", "2", "9", "4", "5", "7"],
           letters: ["T", "R", "S", "O", "L", "N"]
         },
         block2: {
@@ -11210,7 +11704,7 @@ const EmbeddedAssets = {
         const uniqueLetters = [...new Set(letters)];
         const decoder = [];
         const letterToNum = {};
-        let numCounter = 2;
+        let numCounter = 1;
 
         uniqueLetters.forEach(ltr => {
           const n = numCounter++;
@@ -11229,17 +11723,25 @@ const EmbeddedAssets = {
           const rowSlice = letters.slice(i, i + 3);
           const eqRow = rowSlice.map((ltr, idx) => {
             const targetSum = letterToNum[ltr] || 5;
+            const isALeft = (idx % 2 === 0);
+            if (targetSum === 1) {
+              return {
+                letter: ltr,
+                left: { type: isALeft ? 'A' : 'B', file: '2.png' },
+                op: '-',
+                right: { type: isALeft ? 'B' : 'A', file: '1.png' }
+              };
+            }
             let leftVal = Math.min(6, Math.max(1, Math.floor(targetSum / 2)));
             let rightVal = targetSum - leftVal;
             if (rightVal > 6) {
               rightVal = 6;
-              leftVal = targetSum - 6;
+              leftVal = Math.min(6, Math.max(1, targetSum - 6));
             }
             if (rightVal < 1) {
               rightVal = 1;
               leftVal = Math.max(1, targetSum - 1);
             }
-            const isALeft = (idx % 2 === 0);
             return {
               letter: ltr,
               left: { type: isALeft ? 'A' : 'B', file: `${leftVal}.png` },
@@ -11403,10 +11905,12 @@ const EmbeddedAssets = {
 
       let finalScale = 1.0;
 
-      if (window.innerWidth <= 960) {
+      if (window.innerWidth <= 950) {
         const matEl = mat || stage;
-        const containerW = matEl.clientWidth || (window.innerWidth - 24);
-        const availMobileW = Math.max(260, containerW - 16);
+        const cs = (matEl && typeof window.getComputedStyle === 'function') ? window.getComputedStyle(matEl) : null;
+        const padX = cs ? ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)) : 16;
+        const rawW = (matEl && matEl.clientWidth) ? (matEl.clientWidth - padX) : (window.innerWidth - 44);
+        const availMobileW = Math.max(180, Math.floor(rawW));
         finalScale = Math.min(availMobileW / baseCardW, 1.0);
       } else {
         const matEl = mat || stage;
@@ -11455,6 +11959,7 @@ const EmbeddedAssets = {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeHowToModal();
+        if (typeof cancelStep3PrintOverlay === 'function') cancelStep3PrintOverlay();
       }
       const step2 = document.getElementById('panel-step-2');
       if (step2 && step2.style.display !== 'none') {
@@ -11485,7 +11990,13 @@ const EmbeddedAssets = {
     }
 
     function handleLiveSpotInput(val) {
-      val = (val || '').replace(/[0-9]/g, '');
+      const input = document.getElementById('preview-clue-input');
+      const rawVal = val || '';
+      val = sanitizeLocationInput(rawVal);
+      const blockedInvalid = (val !== rawVal);
+      if (input && blockedInvalid) {
+        input.value = val;
+      }
       const idx = currentPreviewClue - 1;
       const activeClues = getActiveHuntClues();
       const item = activeClues[idx] || huntClues[idx] || DEFAULT_HUNT_CLUES[idx];
@@ -11493,17 +12004,21 @@ const EmbeddedAssets = {
       if (item && item.isStatic) return;
       const maxLen = item ? item.maxLen : 15;
       let blockedDuplicate = false;
+      let blockedUnique = false;
       if (puzzleId === 21 && hasConsecutiveDuplicateLetters(val)) {
         val = stripConsecutiveDuplicateLetters(val);
-        const input = document.getElementById('preview-clue-input');
         if (input) input.value = val;
         blockedDuplicate = true;
+      }
+      if (puzzleId === 21 && getUniqueLetterCount(val) > 9) {
+        val = limitToMaxUniqueLetters(val, 9);
+        if (input) input.value = val;
+        blockedUnique = true;
       }
       let wasTruncated = false;
       const letters = getLetterCount(val);
       if (letters > maxLen) {
         val = limitToMaxLetters(val, maxLen);
-        const input = document.getElementById('preview-clue-input');
         if (input) input.value = val;
         wasTruncated = true;
       }
@@ -11517,7 +12032,10 @@ const EmbeddedAssets = {
         }
       }
       syncHidingSpots();
-      updatePreviewLimitNotice(val, maxLen, wasTruncated, blockedDuplicate);
+      updatePreviewLimitNotice(val, maxLen, wasTruncated, blockedDuplicate, blockedUnique, blockedInvalid);
+      if (blockedInvalid && typeof showMappingToast === 'function') {
+        showMappingToast(getInvalidLocationMessage(rawVal));
+      }
 
       const charBadge = document.getElementById('preview-clue-char-count');
       if (charBadge) {
@@ -11528,14 +12046,31 @@ const EmbeddedAssets = {
       renderCurrentCluePreview();
     }
 
-    function updatePreviewLimitNotice(val, maxLen, wasTruncated = false, blockedDuplicate = false) {
+    function finalizeLiveSpotInput() {
+      const idx = currentPreviewClue - 1;
+      const activeClues = getActiveHuntClues();
+      const item = activeClues[idx] || huntClues[idx];
+      if (!item || item.isStatic) return;
+      const cleaned = normalizeLocationCanonical(item.location);
+      if (cleaned !== item.location) {
+        const input = document.getElementById('preview-clue-input');
+        if (input) input.value = cleaned;
+        handleLiveSpotInput(cleaned);
+      }
+    }
+
+    function updatePreviewLimitNotice(val, maxLen, wasTruncated = false, blockedDuplicate = false, blockedUnique = false, blockedInvalid = false) {
       const badge = document.getElementById('preview-clue-limit-badge');
       const input = document.getElementById('preview-clue-input');
       if (!badge) return;
-      if (wasTruncated) {
+      if (blockedInvalid) {
+        showLimitNoticeTemporarily(badge, input, 'Letters A–Z only', 1500, true);
+      } else if (wasTruncated) {
         showLimitNoticeTemporarily(badge, input, maxLen, 1800);
       } else if (blockedDuplicate) {
         showLimitNoticeTemporarily(badge, input, 'Double letters not allowed', 1800, true);
+      } else if (blockedUnique) {
+        showLimitNoticeTemporarily(badge, input, 'Max 9 unique letters', 1800, true);
       } else if (val && getLetterCount(val) < maxLen) {
         hideLimitNotice(badge, input);
       }
@@ -11556,27 +12091,307 @@ const EmbeddedAssets = {
       const locText = (item && typeof item.location === 'string') ? item.location.trim() : '';
       const isAnswer = (cluePreviewMode === 'answer');
 
+      if (item && !item.isStatic && getLetterCount(locText) === 0) {
+        root.innerHTML = `
+          <div class="clue-card-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; padding:40px 28px; text-align:center; box-sizing:border-box;">
+            <div style="font-size:2.4rem; margin-bottom:12px;">✏️</div>
+            <div style="font-family:var(--font-title); font-size:1.25rem; font-weight:800; color:#1e293b; margin-bottom:8px;">
+              No Hiding Spot Entered for Clue #${currentPreviewClue}
+            </div>
+            <div style="font-family:'Roboto', sans-serif; font-size:0.95rem; color:#475569; line-height:1.45; max-width:300px;">
+              Enter a location using English letters (A–Z) and spaces to generate this clue card.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       const puzzleId = item ? item.puzzleId : (idx + 1);
       root.innerHTML = ScavengerHuntClues.renderPuzzle(puzzleId, locText, isAnswer, AppState.selectedTheme, currentPreviewClue);
+      startStep2PreviewImageCheck();
+    }
+
+    const IMAGE_LOAD_TIMEOUT_MS = 25000;
+    const STEP2_OVERLAY_DELAY_MS = 150;
+    const OVERLAY_SLOW_DELAY_MS = 5000;
+    const OVERLAY_SLOW_SUBTEXT = 'Graphics are taking a little longer to load due to slow internet. Please wait, or close this popup and they will continue loading in the background.';
+    const OVERLAY_TIMEOUT_SUBTEXT = 'Loading paused on a slow connection. Tap Try Again to resume, or close this popup to keep loading in the background.';
+
+    function getOverlayEls(prefix) {
+      return {
+        overlay: document.getElementById(prefix === 'step2' ? 'step2-preview-overlay' : 'step3-print-overlay'),
+        titleEl: document.getElementById(`${prefix}-overlay-title`),
+        pctEl: document.getElementById(`${prefix}-overlay-pct`),
+        fillEl: document.getElementById(`${prefix}-overlay-fill`),
+        trackEl: document.getElementById(`${prefix}-overlay-track`),
+        countEl: document.getElementById(`${prefix}-overlay-count`),
+        subEl: document.getElementById(`${prefix}-overlay-sub`),
+        actionsEl: document.getElementById(`${prefix}-overlay-actions`)
+      };
+    }
+
+    function setOverlayProgressDisplay(prefix, pct, readyCount, totalCount, fallbackCountLabel = '') {
+      const { pctEl, fillEl, trackEl, countEl } = getOverlayEls(prefix);
+      if (pctEl) {
+        pctEl.textContent = `${pct}%`;
+        pctEl.style.display = '';
+      }
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (trackEl) trackEl.style.display = '';
+      if (countEl) {
+        if (totalCount > 0) {
+          countEl.textContent = `${readyCount} of ${totalCount} graphics loaded`;
+          countEl.style.display = '';
+        } else if (fallbackCountLabel) {
+          countEl.textContent = fallbackCountLabel;
+          countEl.style.display = '';
+        } else {
+          countEl.style.display = 'none';
+        }
+      }
+    }
+
+    function resetOverlayLoadingState(prefix, closeHandlerName, fallbackCountLabel = '') {
+      const { titleEl, subEl, actionsEl } = getOverlayEls(prefix);
+      if (titleEl) titleEl.textContent = 'Loading graphics...';
+      setOverlayProgressDisplay(prefix, 0, 0, 0, fallbackCountLabel);
+      if (subEl) subEl.style.display = 'none';
+      if (actionsEl) {
+        actionsEl.innerHTML = `<button type="button" class="loading-overlay-btn" onclick="${closeHandlerName}()">Close</button>`;
+        actionsEl.style.display = 'flex';
+      }
+    }
+
+    function setOverlaySlowNotice(prefix) {
+      const { subEl } = getOverlayEls(prefix);
+      if (subEl) {
+        subEl.textContent = OVERLAY_SLOW_SUBTEXT;
+        subEl.style.display = '';
+      }
+    }
+
+    function setOverlayPausedState(prefix, actionsHtml) {
+      const { titleEl, subEl, actionsEl, overlay } = getOverlayEls(prefix);
+      if (titleEl) titleEl.textContent = 'Waiting on slow connection';
+      if (subEl) {
+        subEl.textContent = OVERLAY_TIMEOUT_SUBTEXT;
+        subEl.style.display = '';
+      }
+      if (actionsEl) {
+        actionsEl.innerHTML = actionsHtml;
+        actionsEl.style.display = 'flex';
+      }
+      if (overlay) overlay.style.display = 'flex';
+    }
+
+    function areContainerImagesReady(containerEl) {
+      if (!containerEl) return true;
+      const imgs = Array.from(containerEl.querySelectorAll('img'));
+      return imgs.every(img => img.complete && img.naturalWidth > 0);
+    }
+
+    function cancelImageLoadRun(runState) {
+      if (!runState) return;
+      runState.runId += 1;
+      if (runState.revealTimer) {
+        clearTimeout(runState.revealTimer);
+        runState.revealTimer = null;
+      }
+      if (runState.slowTimer) {
+        clearTimeout(runState.slowTimer);
+        runState.slowTimer = null;
+      }
+      if (runState.fallbackTimer) {
+        clearTimeout(runState.fallbackTimer);
+        runState.fallbackTimer = null;
+      }
+      if (runState.beforePrintHandler && typeof window !== 'undefined' && window.removeEventListener) {
+        window.removeEventListener('beforeprint', runState.beforePrintHandler);
+        runState.beforePrintHandler = null;
+      }
+      if (Array.isArray(runState.timers) && runState.timers.length) {
+        runState.timers.forEach(t => clearTimeout(t));
+        runState.timers.length = 0;
+      }
+    }
+
+    function trackContainerImages(containerEl, runState, { forceRetryBroken = false, timeoutMs = IMAGE_LOAD_TIMEOUT_MS, onUpdate } = {}) {
+      cancelImageLoadRun(runState);
+      const myRunId = runState.runId;
+      const imgs = containerEl ? Array.from(containerEl.querySelectorAll('img')) : [];
+
+      if (imgs.length === 0) {
+        if (onUpdate) onUpdate({ status: 'ready', pct: 100, readyCount: 0, totalCount: 0, timedOut: false, runId: myRunId });
+        return myRunId;
+      }
+
+      const urlEntries = new Map();
+      imgs.forEach(img => {
+        const rawSrc = img.getAttribute('src') || img.src || '';
+        const cleanUrl = rawSrc.replace(/([?&])retry=\d+$/, '').replace(/[?&]$/, '');
+        if (!cleanUrl) return;
+        if (forceRetryBroken && img.naturalWidth === 0) {
+          const sep = cleanUrl.includes('?') ? '&' : '?';
+          img.setAttribute('src', `${cleanUrl}${sep}retry=${Date.now()}`);
+        }
+        if (!urlEntries.has(cleanUrl)) {
+          urlEntries.set(cleanUrl, { state: 'pending', els: [] });
+        }
+        urlEntries.get(cleanUrl).els.push(img);
+      });
+
+      const entries = Array.from(urlEntries.values());
+      if (entries.length === 0) {
+        if (onUpdate) onUpdate({ status: 'ready', pct: 100, readyCount: 0, totalCount: 0, timedOut: false, runId: myRunId });
+        return myRunId;
+      }
+
+      const sync = () => {
+        if (myRunId !== runState.runId) return;
+        let readyCount = 0;
+        let errCount = 0;
+        let timedOutCount = 0;
+        for (const entry of entries) {
+          if (entry.state === 'ready') readyCount++;
+          else if (entry.state === 'error') errCount++;
+          else if (entry.state === 'timedout') { errCount++; timedOutCount++; }
+        }
+        const pct = Math.min(100, Math.round((readyCount / entries.length) * 100));
+        if (readyCount + errCount >= entries.length) {
+          if (Array.isArray(runState.timers)) {
+            runState.timers.forEach(t => clearTimeout(t));
+            runState.timers.length = 0;
+          }
+          if (onUpdate) onUpdate({ status: errCount > 0 ? 'error' : 'ready', pct, readyCount, totalCount: entries.length, timedOut: timedOutCount > 0, runId: myRunId });
+        } else {
+          if (onUpdate) onUpdate({ status: 'loading', pct, readyCount, totalCount: entries.length, timedOut: false, runId: myRunId });
+        }
+      };
+
+      const evaluateEntry = (entry) => {
+        if (myRunId !== runState.runId || entry.state !== 'pending') return;
+        if (!entry.els.every(el => el.complete)) return;
+        if (entry.els.some(el => el.naturalWidth === 0)) {
+          entry.state = 'error';
+        } else {
+          entry.state = 'ready';
+          entry.els.forEach(el => {
+            if (el.decode) el.decode().catch(() => {});
+          });
+        }
+        sync();
+      };
+
+      entries.forEach(entry => {
+        if (entry.els.every(el => el.complete)) {
+          evaluateEntry(entry);
+          return;
+        }
+        entry.els.filter(el => !el.complete).forEach(el => {
+          const onLoad = () => {
+            if (myRunId !== runState.runId) return;
+            evaluateEntry(entry);
+          };
+          const onError = () => {
+            if (myRunId !== runState.runId || entry.state !== 'pending') return;
+            entry.state = 'error';
+            sync();
+          };
+          if (typeof el.addEventListener === 'function') {
+            el.addEventListener('load', onLoad, { once: true });
+            el.addEventListener('error', onError, { once: true });
+          }
+        });
+
+        const timer = setTimeout(() => {
+          if (myRunId !== runState.runId || entry.state !== 'pending') return;
+          const ok = entry.els.every(el => el.complete && el.naturalWidth > 0);
+          entry.state = ok ? 'ready' : 'timedout';
+          sync();
+        }, timeoutMs);
+        runState.timers.push(timer);
+      });
+
+      sync();
+      return myRunId;
+    }
+
+    const Step2LoadState = {
+      runId: 0,
+      timers: [],
+      revealTimer: null,
+      slowTimer: null
+    };
+
+    function hideStep2PreviewOverlay() {
+      const { overlay, subEl, countEl } = getOverlayEls('step2');
+      if (overlay) overlay.style.display = 'none';
+      if (subEl) subEl.style.display = 'none';
+      if (countEl) countEl.style.display = 'none';
+    }
+
+    function cancelStep2PreviewLoad() {
+      cancelImageLoadRun(Step2LoadState);
+      hideStep2PreviewOverlay();
+    }
+
+    function startStep2PreviewImageCheck(forceRetryBroken = false) {
+      const paper = document.getElementById('clue-preview-card-paper');
+      if (!paper || (areContainerImagesReady(paper) && !forceRetryBroken)) {
+        cancelStep2PreviewLoad();
+        return;
+      }
+
+      let settled = false;
+      resetOverlayLoadingState('step2', 'cancelStep2PreviewLoad', 'Preparing graphics...');
+
+      const myRunId = trackContainerImages(paper, Step2LoadState, {
+        forceRetryBroken,
+        onUpdate: ({ status, pct, readyCount, totalCount, runId }) => {
+          if (runId !== Step2LoadState.runId) return;
+          setOverlayProgressDisplay('step2', pct, readyCount, totalCount, 'Preparing graphics...');
+
+          if (status === 'ready') {
+            settled = true;
+            if (Step2LoadState.revealTimer) { clearTimeout(Step2LoadState.revealTimer); Step2LoadState.revealTimer = null; }
+            if (Step2LoadState.slowTimer) { clearTimeout(Step2LoadState.slowTimer); Step2LoadState.slowTimer = null; }
+            hideStep2PreviewOverlay();
+          } else if (status === 'error') {
+            settled = true;
+            if (Step2LoadState.revealTimer) { clearTimeout(Step2LoadState.revealTimer); Step2LoadState.revealTimer = null; }
+            if (Step2LoadState.slowTimer) { clearTimeout(Step2LoadState.slowTimer); Step2LoadState.slowTimer = null; }
+            setOverlayPausedState('step2', `
+              <button type="button" class="loading-overlay-btn primary" onclick="retryStep2PreviewImages()">Try Again</button>
+              <button type="button" class="loading-overlay-btn" onclick="cancelStep2PreviewLoad()">Close</button>
+            `);
+          }
+        }
+      });
+
+      if (!settled && myRunId === Step2LoadState.runId) {
+        const { overlay } = getOverlayEls('step2');
+        if (forceRetryBroken && overlay) {
+          overlay.style.display = 'flex';
+        } else {
+          Step2LoadState.revealTimer = setTimeout(() => {
+            if (myRunId !== Step2LoadState.runId || settled) return;
+            if (overlay) overlay.style.display = 'flex';
+          }, STEP2_OVERLAY_DELAY_MS);
+        }
+        Step2LoadState.slowTimer = setTimeout(() => {
+          if (myRunId !== Step2LoadState.runId || settled) return;
+          setOverlaySlowNotice('step2');
+        }, OVERLAY_SLOW_DELAY_MS);
+      }
+    }
+
+    function retryStep2PreviewImages() {
+      startStep2PreviewImageCheck(true);
     }
 
     const PrintState = {
-      layout: 'portrait', // 'portrait' (1 per page) or 'landscape' (2 per page)
-      paperSize: 'a4' // 'a4' or 'letter'
+      layout: 'portrait' // 'portrait' (1 per page) or 'landscape' (2 per page)
     };
-
-    function selectPaperSize(size) {
-      PrintState.paperSize = size;
-      const btnA4 = document.getElementById('paper-btn-a4');
-      const btnLetter = document.getElementById('paper-btn-letter');
-      if (btnA4) btnA4.classList.toggle('active', size === 'a4');
-      if (btnLetter) btnLetter.classList.toggle('active', size === 'letter');
-      updatePrintPageStyle();
-      if (typeof warmupPrintDocument === 'function') {
-        warmupPrintDocument(printWarmState.mode || 'game');
-      }
-      saveLocalHuntState();
-    }
 
     function selectPrintLayout(layout) {
       PrintState.layout = layout;
@@ -11604,17 +12419,31 @@ const EmbeddedAssets = {
         document.head.appendChild(styleEl);
       }
       const orientation = PrintState.layout || 'portrait';
-      const paper = (PrintState.paperSize === 'letter') ? 'letter' : 'a4';
-      styleEl.textContent = `@page { size: ${paper} ${orientation}; margin: 0mm; }`;
+      styleEl.textContent = `@page { size: a4 ${orientation}; margin: 0mm; }`;
+    }
+
+    function getPrintContentSignature(activeClues) {
+      return (activeClues || []).map(c => `${c.puzzleId}:${c.location || ''}`).join('|');
     }
 
     let printWarmState = {
       isWarmed: false,
       mode: null,
       layout: null,
-      paper: null,
       theme: null,
-      cluesCount: 0
+      cluesCount: 0,
+      signature: ''
+    };
+
+    const Step3PrintState = {
+      runId: 0,
+      timers: [],
+      slowTimer: null,
+      fallbackTimer: null,
+      beforePrintHandler: null,
+      isOverlayOpen: false,
+      isPrinting: false,
+      activeMode: 'game'
     };
 
     function invalidatePrintWarmup() {
@@ -11632,14 +12461,14 @@ const EmbeddedAssets = {
       const activeClues = getActiveHuntClues();
       const currentTheme = AppState.selectedTheme;
       const currentLayout = PrintState.layout || 'portrait';
-      const currentPaper = PrintState.paperSize || 'a4';
+      const signature = getPrintContentSignature(activeClues);
 
       if (printWarmState.isWarmed &&
           printWarmState.mode === targetMode &&
           printWarmState.layout === currentLayout &&
-          printWarmState.paper === currentPaper &&
           printWarmState.theme === currentTheme &&
-          printWarmState.cluesCount === activeClues.length) {
+          printWarmState.cluesCount === activeClues.length &&
+          printWarmState.signature === signature) {
         return;
       }
 
@@ -11650,9 +12479,9 @@ const EmbeddedAssets = {
         isWarmed: true,
         mode: targetMode,
         layout: currentLayout,
-        paper: currentPaper,
         theme: currentTheme,
-        cluesCount: activeClues.length
+        cluesCount: activeClues.length,
+        signature
       };
 
       const root = document.getElementById('print-sheet-root');
@@ -11667,51 +12496,80 @@ const EmbeddedAssets = {
     }
 
     const _preloadedThemeSet = new Set();
+    const _preloadedAssetUrls = new Set();
+
+    function addSharedDesign1PreloadUrls(urls) {
+      urls.push('assets/graphics/clue16/clue16_design1.png');
+      for (let i = 1; i <= 9; i++) urls.push(`assets/graphics/clue21/design1/${i}.png`);
+      for (let i = 1; i <= 5; i++) {
+        urls.push(`assets/graphics/clue23/design1/Lock ${i}.png`);
+        urls.push(`assets/graphics/clue23/design1/Key ${i}.png`);
+      }
+      ['Cake.png', 'Hairband.png', 'Sofa.png', 'Television.png', 'Tree.png', 'basket.png'].forEach(f => {
+        urls.push(`assets/graphics/clue26/design1/${f}`);
+      });
+    }
+
+    function addSharedDesign2PreloadUrls(urls) {
+      urls.push('assets/theme 2/eggs/egg2.png');
+      urls.push('assets/graphics/clue19/clue19_design2.png');
+      urls.push('assets/graphics/clue27/design2.png');
+      urls.push('assets/graphics/clue32/design2.png');
+      for (let i = 1; i <= 20; i++) urls.push(`assets/theme 2/eggs/E${i}.png`);
+      for (let i = 38; i <= 49; i++) urls.push(`assets/theme 2/eggs/${i}.png`);
+      for (let i = 1; i <= 5; i++) urls.push(`assets/graphics/clue15/design2/${i}.png`);
+      for (let i = 1; i <= 6; i++) urls.push(`assets/graphics/clue20/design2/${i}.png`);
+      urls.push('assets/graphics/clue20/design2/egg.png');
+      for (let i = 2; i <= 9; i++) urls.push(`assets/graphics/clue21/design2/${i}.png`);
+      for (let i = 1; i <= 5; i++) {
+        urls.push(`assets/graphics/clue23/design2/Lock ${i}.png`);
+        urls.push(`assets/graphics/clue23/design2/Key ${i}.png`);
+      }
+      ['24.png', 'Cake.png', 'Hairband.png', 'Sofa.png', 'Television.png', 'Tree.png', 'basket.png'].forEach(f => {
+        urls.push(`assets/graphics/clue26/design2/${f}`);
+      });
+    }
+
     function preloadThemeAssets(themeId = (typeof AppState !== 'undefined' && AppState.selectedTheme) ? AppState.selectedTheme : 1) {
       if (_preloadedThemeSet.has(themeId)) return;
       _preloadedThemeSet.add(themeId);
 
       const urls = [];
-      // Shared core assets across all themes (loaded once on first theme request)
-      if (_preloadedThemeSet.size === 1) {
-        urls.push('assets/graphics/clue7.svg');
-        for (let i = 1; i <= 14; i++) urls.push(`assets/graphics/clue22/${i}.png`);
-      }
+      // Shared core assets across all themes (deduplicated per URL below)
+      urls.push('assets/graphics/clue7.svg');
+      urls.push('assets/graphics/clue18.png');
+      urls.push('assets/graphics/clue28/18.png');
+      urls.push('assets/graphics/clue28/19.png');
+      for (let i = 1; i <= 14; i++) urls.push(`assets/graphics/clue22/${i}.png`);
 
       if (themeId === 1) {
+        addSharedDesign1PreloadUrls(urls);
+        urls.push('assets/graphics/clue19/clue19_design1.png');
+        urls.push('assets/graphics/clue27/design1.png');
         urls.push('assets/graphics/clue32/design1.png');
+        urls.push('assets/graphics/happyeaster/design1/butterfly1.png');
+        urls.push('assets/graphics/happyeaster/design1/butterfly2.png');
         for (let i = 1; i <= 3; i++) urls.push(`assets/theme 1/border/Border ${i}.png`);
-        for (let i = 1; i <= 26; i++) urls.push(`assets/graphics/theme1/${i}.png`);
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 21, 22, 24, 25, 26].forEach(i => {
+          urls.push(`assets/graphics/theme1/${i}.png`);
+        });
+        for (let i = 1; i <= 5; i++) urls.push(`assets/graphics/clue15/design1/${i}.png`);
         for (let i = 1; i <= 6; i++) urls.push(`assets/graphics/clue11/design1/${i}.png`);
         for (let i = 1; i <= 6; i++) urls.push(`assets/graphics/clue20/design1/${i}.png`);
         urls.push('assets/graphics/clue20/design1/egg.png');
-        for (let i = 1; i <= 9; i++) urls.push(`assets/graphics/clue21/design1/${i}.png`);
-        for (let i = 1; i <= 5; i++) {
-          urls.push(`assets/graphics/clue23/design1/Lock ${i}.png`);
-          urls.push(`assets/graphics/clue23/design1/Key ${i}.png`);
-        }
-        ['10.png', '10a.png', '24.png', '24a.png', '6.png', '6a.png', 'Cake.png', 'Hairband.png', 'Sofa.png', 'Television.png', 'Tree.png', 'basket.png'].forEach(f => {
-          urls.push(`assets/graphics/clue26/design1/${f}`);
-        });
+        ['6.png', '10.png', '24.png'].forEach(f => urls.push(`assets/graphics/clue26/design1/${f}`));
       } else if (themeId === 2) {
-        urls.push('assets/theme 2/eggs/grass.png');
-        urls.push('assets/graphics/clue32/design2.png');
-        for (let i = 1; i <= 20; i++) urls.push(`assets/theme 2/eggs/E${i}.png`);
-        for (let i = 38; i <= 49; i++) urls.push(`assets/theme 2/eggs/${i}.png`);
-        for (let i = 1; i <= 6; i++) urls.push(`assets/graphics/clue20/design2/${i}.png`);
-        urls.push('assets/graphics/clue20/design2/egg.png');
-        for (let i = 1; i <= 9; i++) urls.push(`assets/graphics/clue21/design2/${i}.png`);
-        urls.push('assets/graphics/clue21/design2/1a.png');
-        for (let i = 1; i <= 5; i++) {
-          urls.push(`assets/graphics/clue23/design2/Lock ${i}.png`);
-          urls.push(`assets/graphics/clue23/design2/Key ${i}.png`);
-        }
-        ['10.png', '10a.png', '24.png', '24a.png', '6.png', '6a.png', 'Cake.png', 'Hairband.png', 'Sofa.png', 'Television.png', 'Tree.png', 'basket.png'].forEach(f => {
-          urls.push(`assets/graphics/clue26/design2/${f}`);
-        });
+        addSharedDesign2PreloadUrls(urls);
+        urls.push('assets/graphics/clue16/clue16_design2.png');
+        urls.push('assets/graphics/clue21/design2/1.png');
+        ['6.png', '10.png'].forEach(f => urls.push(`assets/graphics/clue26/design2/${f}`));
       } else if (themeId === 3) {
+        addSharedDesign1PreloadUrls(urls);
         urls.push('assets/theme 3/border.png');
+        urls.push('assets/graphics/clue27/design3.png');
         urls.push('assets/graphics/clue32/design3.png');
+        urls.push('assets/graphics/happyeaster/design3/butterfly1.png');
+        urls.push('assets/graphics/happyeaster/design3/butterfly2.png');
         for (let i = 1; i <= 20; i++) urls.push(`assets/graphics/theme3/${i}.png`);
         for (let i = 1; i <= 5; i++) urls.push(`assets/graphics/clue10/design3/${i}.png`);
         for (let i = 1; i <= 6; i++) urls.push(`assets/graphics/clue11/design3/${i}.png`);
@@ -11719,12 +12577,18 @@ const EmbeddedAssets = {
         urls.push('assets/graphics/clue19/clue19_design3.png');
         for (let i = 1; i <= 6; i++) urls.push(`assets/graphics/clue20/design3/${i}.png`);
         urls.push('assets/graphics/clue20/design3/egg.png');
+        ['6a.png', '10a.png', '24a.png'].forEach(f => urls.push(`assets/graphics/clue26/design1/${f}`));
       } else if (themeId === 4) {
-        urls.push('assets/graphics/clue32/design2.png');
+        addSharedDesign2PreloadUrls(urls);
+        urls.push('assets/graphics/clue16/clue16_design4.png');
+        urls.push('assets/graphics/clue21/design2/1a.png');
+        ['6a.png', '10a.png'].forEach(f => urls.push(`assets/graphics/clue26/design2/${f}`));
         for (let i = 1; i <= 12; i++) urls.push(`assets/theme 4/border ${i}.png`);
       }
 
       urls.forEach(url => {
+        if (_preloadedAssetUrls.has(url)) return;
+        _preloadedAssetUrls.add(url);
         const img = new Image();
         img.decoding = 'async';
         img.src = url;
@@ -11745,27 +12609,173 @@ const EmbeddedAssets = {
       });
     }
 
-    function triggerDownloadAndPrint(mode = 'game') {
-      const isAnswer = (mode === 'answer');
-      const btnId = isAnswer ? 'btn-download-answer' : 'btn-download-print';
-      const btn = document.getElementById(btnId);
-      const originalHtml = btn ? btn.innerHTML : '';
-      const originalTitle = document.title;
+    function setStep3ButtonsLocked(locked) {
+      const btnAns = document.getElementById('btn-download-answer');
+      const btnGame = document.getElementById('btn-download-print');
+      if (btnAns) btnAns.disabled = !!locked;
+      if (btnGame) btnGame.disabled = !!locked;
+    }
 
+    function cancelStep3PrintOverlay() {
+      cancelImageLoadRun(Step3PrintState);
+      Step3PrintState.isOverlayOpen = false;
+      const overlay = document.getElementById('step3-print-overlay');
+      if (overlay) overlay.style.display = 'none';
+      if (!Step3PrintState.isPrinting) {
+        setStep3ButtonsLocked(false);
+      }
+    }
+
+    function executePrintNow(mode) {
+      const originalTitle = document.title;
+      const isAnswer = (mode === 'answer');
+      Step3PrintState.isPrinting = true;
+      setStep3ButtonsLocked(true);
       try {
         const modeLabel = isAnswer ? 'Answers' : 'Clues';
         const designLabel = `Design${AppState.selectedTheme || 1}`;
-        const paperLabel = (PrintState.paperSize === 'letter') ? 'US-Letter' : 'A4';
-        document.title = `Easter-${modeLabel}-${designLabel}-${paperLabel}`;
+        document.title = `Easter-${modeLabel}-${designLabel}-A4`;
+        window.print();
+      } catch (err) {
+        console.error('Print preparation error:', err);
+      } finally {
+        document.title = originalTitle;
+        Step3PrintState.isPrinting = false;
+        if (!Step3PrintState.isOverlayOpen) {
+          setStep3ButtonsLocked(false);
+        }
+      }
+    }
 
+    function finishStep3OverlayAndPrint(myRunId) {
+      if (myRunId !== Step3PrintState.runId) return;
+      let didOpenPrint = false;
+      const onBeforePrint = () => {
+        didOpenPrint = true;
+        if (myRunId === Step3PrintState.runId) {
+          cancelStep3PrintOverlay();
+        }
+      };
+      Step3PrintState.beforePrintHandler = onBeforePrint;
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('beforeprint', onBeforePrint, { once: true });
+      }
+
+      executePrintNow(Step3PrintState.activeMode);
+      if (didOpenPrint) {
+        cancelStep3PrintOverlay();
+        return;
+      }
+
+      Step3PrintState.fallbackTimer = setTimeout(() => {
+        if (myRunId !== Step3PrintState.runId) return;
+        if (Step3PrintState.beforePrintHandler && typeof window !== 'undefined' && window.removeEventListener) {
+          window.removeEventListener('beforeprint', Step3PrintState.beforePrintHandler);
+          Step3PrintState.beforePrintHandler = null;
+        }
+        if (didOpenPrint) {
+          cancelStep3PrintOverlay();
+          return;
+        }
+        const { titleEl, pctEl, fillEl, trackEl, countEl, subEl, actionsEl } = getOverlayEls('step3');
+        if (titleEl) titleEl.textContent = 'Graphics ready';
+        if (pctEl) pctEl.textContent = '100%';
+        if (fillEl) fillEl.style.width = '100%';
+        if (trackEl) trackEl.style.display = 'none';
+        if (countEl) countEl.style.display = 'none';
+        if (subEl) subEl.style.display = 'none';
+        if (actionsEl) {
+          actionsEl.innerHTML = `
+            <button type="button" class="loading-overlay-btn primary" onclick="completeManualPrintFromOverlay()">Tap to Print</button>
+            <button type="button" class="loading-overlay-btn" onclick="cancelStep3PrintOverlay()">Close</button>
+          `;
+        }
+      }, 400);
+    }
+
+    function completeManualPrintFromOverlay() {
+      const mode = Step3PrintState.activeMode;
+      cancelStep3PrintOverlay();
+      executePrintNow(mode);
+    }
+
+    function openStep3PrintLoadingOverlay(forceRetryBroken = false) {
+      const root = document.getElementById('print-sheet-root');
+      const { overlay } = getOverlayEls('step3');
+
+      Step3PrintState.isOverlayOpen = true;
+      setStep3ButtonsLocked(true);
+      resetOverlayLoadingState('step3', 'cancelStep3PrintOverlay', 'Preparing graphics...');
+      if (overlay) overlay.style.display = 'flex';
+
+      let completed = false;
+      const myRunId = trackContainerImages(root, Step3PrintState, {
+        forceRetryBroken,
+        onUpdate: ({ status, pct, readyCount, totalCount, runId }) => {
+          if (runId !== Step3PrintState.runId) return;
+          setOverlayProgressDisplay('step3', pct, readyCount, totalCount, 'Preparing graphics...');
+
+          if (status === 'ready' && !completed) {
+            completed = true;
+            if (Step3PrintState.slowTimer) { clearTimeout(Step3PrintState.slowTimer); Step3PrintState.slowTimer = null; }
+            finishStep3OverlayAndPrint(runId);
+          } else if (status === 'error' && !completed) {
+            completed = true;
+            if (Step3PrintState.slowTimer) { clearTimeout(Step3PrintState.slowTimer); Step3PrintState.slowTimer = null; }
+            setOverlayPausedState('step3', `
+              <button type="button" class="loading-overlay-btn primary" onclick="retryStep3PrintOverlay()">Try Again</button>
+              <button type="button" class="loading-overlay-btn" onclick="continueAnywayPrintOverlay()">Continue Anyway</button>
+              <button type="button" class="loading-overlay-btn" onclick="cancelStep3PrintOverlay()">Close</button>
+            `);
+          }
+        }
+      });
+
+      if (!completed && myRunId === Step3PrintState.runId) {
+        Step3PrintState.slowTimer = setTimeout(() => {
+          if (myRunId !== Step3PrintState.runId || completed) return;
+          setOverlaySlowNotice('step3');
+        }, OVERLAY_SLOW_DELAY_MS);
+      }
+    }
+
+    function retryStep3PrintOverlay() {
+      openStep3PrintLoadingOverlay(true);
+    }
+
+    function continueAnywayPrintOverlay() {
+      completeManualPrintFromOverlay();
+    }
+
+    function triggerDownloadAndPrint(mode = 'game') {
+      if (Step3PrintState.isPrinting || Step3PrintState.isOverlayOpen) return;
+      const isAnswer = (mode === 'answer');
+
+      try {
+        canonicalizeNonStaticLocations();
         const activeClues = getActiveHuntClues();
+        if (!activeClues || activeClues.length === 0) {
+          alert('Please enter at least one hiding spot location before downloading.');
+          navigateToStep(1);
+          return;
+        }
+        const emptyIdx = activeClues.findIndex(c => !c.isStatic && getLetterCount(c.location) === 0);
+        if (emptyIdx !== -1) {
+          const clueNum = emptyIdx + 1;
+          alert(`Please enter an answer for Clue ${clueNum} before downloading.`);
+          navigateToStep(2);
+          switchCluePreview(clueNum);
+          return;
+        }
+
+        const signature = getPrintContentSignature(activeClues);
         const isWarm = (
           printWarmState.isWarmed &&
           printWarmState.mode === mode &&
           printWarmState.layout === PrintState.layout &&
-          printWarmState.paper === PrintState.paperSize &&
           printWarmState.theme === AppState.selectedTheme &&
-          printWarmState.cluesCount === activeClues.length
+          printWarmState.cluesCount === activeClues.length &&
+          printWarmState.signature === signature
         );
 
         updatePrintPageStyle();
@@ -11775,22 +12785,22 @@ const EmbeddedAssets = {
             isWarmed: true,
             mode: mode,
             layout: PrintState.layout,
-            paper: PrintState.paperSize,
             theme: AppState.selectedTheme,
-            cluesCount: activeClues.length
+            cluesCount: activeClues.length,
+            signature
           };
         }
 
-        window.print();
+        Step3PrintState.activeMode = mode;
+        const root = document.getElementById('print-sheet-root');
+        if (areContainerImagesReady(root)) {
+          executePrintNow(mode);
+        } else {
+          openStep3PrintLoadingOverlay(false);
+        }
       } catch (err) {
         console.error('Print preparation error:', err);
-      } finally {
-        document.title = originalTitle;
-        if (btn) {
-          btn.disabled = false;
-          btn.style.opacity = '1';
-          btn.innerHTML = originalHtml;
-        }
+        setStep3ButtonsLocked(false);
       }
     }
 
@@ -11923,7 +12933,7 @@ const EmbeddedAssets = {
       renderClue1(spot, isAnswer, themeId, clueNum = 1) {
         const theme = themeId || AppState.selectedTheme || 1;
         const raw = (spot || '').trim().toUpperCase();
-        const word = (raw && !raw.startsWith('LOCATION') && !raw.startsWith('ANSWER')) ? raw : 'DOORMAT';
+        const word = (raw) ? raw : 'DOORMAT';
         const chars = word.split('');
         const symWidth = chars.length > 10 ? Math.max(22, Math.floor(340 / chars.length)) : 32;
         const symHeight = 38;
@@ -12008,7 +13018,7 @@ const EmbeddedAssets = {
 
       renderClue2(spot, isAnswer, themeId, clueNum = 2) {
         const cleaned = this.cleanLetters(spot);
-        const word = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 5) : 'COUCH';
+        const word = (cleaned) ? cleaned.slice(0, 5) : 'COUCH';
         const letters = word.split('');
         const count = letters.length;
 
@@ -12204,7 +13214,7 @@ const EmbeddedAssets = {
 
       renderClue3(spot, isAnswer, themeId, clueNum = 30) {
         const raw = (spot || '').trim().toUpperCase();
-        const answerWord = (raw && !raw.startsWith('LOCATION') && !raw.startsWith('ANSWER')) ? raw : 'DINING TABLE';
+        const answerWord = (raw) ? raw : 'DINING TABLE';
         const words = answerWord.split(/\s+/);
         const dW = 21;
         const dH = 2;
@@ -12254,7 +13264,7 @@ When it's time to eat.</div>
       renderClue4(spot, isAnswer, themeId, clueNum = 3) {
         const theme = themeId || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const word = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 8) : 'KITCHEN';
+        const word = (cleaned) ? cleaned.slice(0, 8) : 'KITCHEN';
         const letters = word.split('');
 
         const tableCols = [
@@ -12386,7 +13396,7 @@ When it's time to eat.</div>
           'K': '—',
           'L': '——••',
           'M': '———•',
-          'N': '—••',
+          'N': '—•••',
           'O': '——•',
           'P': '••—',
           'Q': '•••—',
@@ -12414,7 +13424,7 @@ When it's time to eat.</div>
         };
 
         const cleaned = this.cleanLetters(spot);
-        const word = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 12) : 'PILLOW';
+        const word = (cleaned) ? cleaned.slice(0, 12) : 'PILLOW';
         const letters = word.split('');
 
         const maxSafeW = 380;
@@ -12632,7 +13642,7 @@ When it's time to eat.</div>
         let solRowHtml = '';
         if (isAnswer) {
           const cleaned = this.cleanLetters(spot);
-          const solWord = (cleaned && cleaned.length >= 3 && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER') && cleaned !== 'UNDERTHECOUCH') ? cleaned : 'DOOR';
+          const solWord = (cleaned && cleaned.length >= 3 && cleaned !== 'UNDERTHECOUCH') ? cleaned : 'DOOR';
           const solLetters = solWord.split('');
           let solDashW = 32;
           let solGap = 12;
@@ -12726,7 +13736,7 @@ When it's time to eat.</div>
       renderClue7(spot, isAnswer, themeId, clueNum = 5) {
         const theme = themeId || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const raw = (spot || '').trim().toUpperCase();
-        const rawWord = (raw && !raw.startsWith('LOCATION') && !raw.startsWith('ANSWER')) ? raw.slice(0, 14) : 'FRIDGE';
+        const rawWord = getLetterCount(raw) > 0 ? limitToMaxLetters(raw, 14).trim() : 'FRIDGE';
         const words = rawWord.split(' ');
 
         const totalLetters = words.reduce((acc, w) => acc + w.length, 0);
@@ -12877,7 +13887,7 @@ When it's time to eat.</div>
 
       renderClue8(spot, isAnswer, themeId, clueNum = 6) {
         const cleaned = this.cleanLetters(spot);
-        const word = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 15) : 'OVEN';
+        const word = (cleaned) ? cleaned.slice(0, 15) : 'OVEN';
         const missingSet = new Set(word.split(''));
 
         const availableLetters = [];
@@ -12974,7 +13984,7 @@ When it's time to eat.</div>
 
       renderClue9(spot, isAnswer, themeId, clueNum = 7) {
         const cleaned = this.cleanLetters(spot);
-        const word = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 10) : 'LIBRARY';
+        const word = (cleaned) ? cleaned.slice(0, 10) : 'LIBRARY';
         const targetChars = word.toUpperCase().split('');
 
         const solutionSlots = [
@@ -13045,15 +14055,23 @@ When it's time to eat.</div>
 
         let solutionSvgHtml = '';
         if (isAnswer && activeSlotIndices.length > 0) {
-          let d = 'M 1475 950';
-          activeSlotIndices.forEach(idx => {
-            const slot = solutionSlots[idx];
-            if (slot) d += ` L ${slot.x} ${slot.y}`;
-          });
-          d += ' L 1015 3080';
+          // Trace actual open-corridor centerline of clue7.svg (entrance -> exit) so the path never crosses maze walls
+          const corridorPathD = [
+            'M 1446 1004', 'L 1440 1112', 'L 1424 1128', 'L 1266 1132', 'L 1250 1148',
+            'L 1250 1204', 'L 1232 1222', 'L 880 1226',  'L 862 1244',  'L 858 1304',
+            'L 874 1320',  'L 938 1328',  'L 956 1346',  'L 960 1502',  'L 996 1520',
+            'L 1134 1524', 'L 1152 1542', 'L 1152 1676', 'L 1174 1716', 'L 1330 1720',
+            'L 1348 1738', 'L 1352 1796', 'L 1370 1814', 'L 1602 1814', 'L 1622 1818',
+            'L 1640 1850', 'L 1640 1976', 'L 1620 2010', 'L 1484 2010', 'L 1444 2032',
+            'L 1450 2222', 'L 1444 2286', 'L 1426 2304', 'L 1168 2300', 'L 1152 2284',
+            'L 1150 2136', 'L 1130 2108', 'L 782 2108',  'L 764 2126',  'L 760 2282',
+            'L 778 2300',  'L 840 2308',  'L 858 2326',  'L 862 2480',  'L 878 2496',
+            'L 938 2504',  'L 956 2522',  'L 956 2674',  'L 974 2692',  'L 1036 2700',
+            'L 1054 2718', 'L 1054 2890'
+          ].join(' ');
           solutionSvgHtml = `
             <svg class="maze-solution-svg" viewBox="0 0 2480 3508" preserveAspectRatio="none">
-              <path d="${d}" fill="none" stroke="#16a34a" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+              <path d="${corridorPathD}" fill="none" stroke="#16a34a" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
             </svg>
           `;
         }
@@ -13270,13 +14288,13 @@ When it's time to eat.</div>
       renderClue11(spot, isAnswer, themeId, clueNum = 8) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const targetWord = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 7) : 'SHOWER';
+        const targetWord = (cleaned) ? cleaned.slice(0, 7) : 'SHOWER';
         const chars = targetWord.split('');
 
         const WORD_BANK = {
           'A': { word: 'APRIL',    jumble: 'LIRPA' },
           'B': { word: 'BASKET',   jumble: 'TEKSAB' },
-          'C': { word: 'CHICKS',   jumble: 'SKIHC' },
+          'C': { word: 'CHICKS',   jumble: 'SKICHC' },
           'D': { word: 'DAISY',    jumble: 'YSIDA' },
           'E': { word: 'EASTER',   jumble: 'RASEET' },
           'F': { word: 'FLOWER',   jumble: 'REWLOF' },
@@ -13378,7 +14396,7 @@ When it's time to eat.</div>
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const font = (theme === 2 || theme === 4) ? "var(--font-baskerville)" : "'Franklin Gothic Medium', sans-serif";
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 8) : 'WARDROBE';
+        const target = (cleaned) ? cleaned.slice(0, 8) : 'WARDROBE';
         const chars = target.split('');
 
         const REFERENCE_GRID = [
@@ -13457,7 +14475,7 @@ When it's time to eat.</div>
       renderClue13(spot, isAnswer, themeId, clueNum = 10) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 7) : 'LAUNDRY';
+        const target = (cleaned) ? cleaned.slice(0, 7) : 'LAUNDRY';
         const { equations, cipherTable } = EggMathCipher.generateData(target);
         const eggMap = EggMathCipher.getEggMap(theme);
         const themeClass = `theme-style-${theme}`;
@@ -13538,7 +14556,7 @@ When it's time to eat.</div>
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
         const defaultTarget = (theme === 4) ? 'GARAGE' : 'SHOWER';
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 6) : defaultTarget;
+        const target = (cleaned) ? cleaned.slice(0, 6) : defaultTarget;
         const { eggs, decoder } = EggShapeCipher.generateData(target, theme);
 
         let gridTop = 170;
@@ -13743,7 +14761,7 @@ When it's time to eat.</div>
         const goLabelStyle = `style="color:${goTextColor};"`;
 
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 11) : 'DININGTABLE';
+        const target = (cleaned) ? cleaned.slice(0, 11) : 'DININGTABLE';
         const steps = GridArrowCipher.generateSteps(target);
 
         const solutionCells = new Set();
@@ -13829,7 +14847,7 @@ When it's time to eat.</div>
         const poemColor = "#334155";
 
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 8) : 'LIGHT';
+        const target = (cleaned) ? cleaned.slice(0, 8) : 'LIGHT';
         const wordRows = SecretEggCipher.getWordRows(target);
         const isRowsEqual = (wordRows.length === 2 && wordRows[0].length === wordRows[1].length);
 
@@ -13925,7 +14943,7 @@ When it's time to eat.</div>
       renderClue16(spot, isAnswer, themeId, clueNum = 16) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER'))
+        const target = (cleaned)
           ? cleaned.slice(0, 6)
           : 'PILLOW';
         const word = (target || 'PILLOW').toUpperCase().slice(0, 6);
@@ -14072,7 +15090,7 @@ When it's time to eat.</div>
       renderClue17(spot, isAnswer, themeId, clueNum = 14) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 10) : 'FRIDGE';
+        const target = (cleaned) ? cleaned.slice(0, 10) : 'FRIDGE';
         const grid = MirrorGridCipher.generateMirrorGrid(target, 'auto', theme);
         const colorMap = MirrorGridCipher.getColorMap ? MirrorGridCipher.getColorMap(theme) : MirrorGridCipher.colorMap;
 
@@ -14167,7 +15185,7 @@ When it's time to eat.</div>
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
         const defaultWord = (theme === 1 || theme === 2) ? 'SINK' : 'CHAIR';
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 5) : defaultWord;
+        const target = (cleaned) ? cleaned.slice(0, 5) : defaultWord;
         const targetLetters = target.split('');
         const { tableData, letterToHour } = ClockCipher.getTableForWord(target);
 
@@ -14291,7 +15309,7 @@ When it's time to eat.</div>
       renderClue20(spot, isAnswer, themeId, clueNum = 17) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 10) : 'CUPBOARD';
+        const target = (cleaned) ? cleaned.slice(0, 10) : 'CUPBOARD';
         const numLetters = target.length;
 
         const maxAvailableW = 410;
@@ -14352,7 +15370,7 @@ When it's time to eat.</div>
       renderClue21(spot, isAnswer, themeId, clueNum = 18) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 6) : 'COUCH';
+        const target = (cleaned) ? cleaned.slice(0, 6) : 'COUCH';
         const numLetters = target.length;
 
         const HUE_GRID = [
@@ -14556,7 +15574,7 @@ When it's time to eat.</div>
       renderClue19_Keypad(spot, isAnswer, themeId, clueNum = 19) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 10) : 'FRIDGE';
+        const target = (cleaned) ? cleaned.slice(0, 10) : 'FRIDGE';
         const N = target.length;
 
         const phoneMap = {
@@ -14649,7 +15667,7 @@ When it's time to eat.</div>
       renderClue20_EggWheel(spot, isAnswer, themeId, clueNum = 20) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 6) : 'SHOWER';
+        const target = (cleaned) ? cleaned.slice(0, 6) : 'SHOWER';
         const wheelMap = EasterEggCountWheel.getWheelMapping(target);
 
         const wheelCfg = {
@@ -14680,11 +15698,20 @@ When it's time to eat.</div>
         const eqOffsetY = 4;
         let slotsHtml = '';
 
+        const letterFirstIdx = {};
+        for (let i = 0; i < N; i++) {
+          const ch = target[i] || '';
+          if (ch && letterFirstIdx[ch] === undefined) {
+            letterFirstIdx[ch] = i;
+          }
+        }
+
         for (let i = 0; i < N; i++) {
           const letter = target[i] || '';
-          const count = EasterEggCountWheel.ITEM_COUNTS[i] !== undefined ? EasterEggCountWheel.ITEM_COUNTS[i] : (i + 1);
-          const iconNum = i + 1;
-          const effIconSize = itemSizes[i] || iconSize;
+          const firstIdx = (letter && letterFirstIdx[letter] !== undefined) ? letterFirstIdx[letter] : i;
+          const count = EasterEggCountWheel.ITEM_COUNTS[firstIdx] !== undefined ? EasterEggCountWheel.ITEM_COUNTS[firstIdx] : (firstIdx + 1);
+          const iconNum = firstIdx + 1;
+          const effIconSize = itemSizes[firstIdx] || iconSize;
           const eqText = isAnswer ? `${count}=${letter}` : `&nbsp;`;
 
           slotsHtml += `
@@ -14732,7 +15759,7 @@ When it's time to eat.</div>
       renderClue21_ArrowGrid(spot, isAnswer, themeId, clueNum = 21) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 10) : 'LAUNDRY';
+        const target = (cleaned) ? cleaned.slice(0, 10) : 'LAUNDRY';
         const puzzle = ArrowGridPathCode.computePuzzleModel(target);
 
         const baseGap = 7.3;
@@ -14877,7 +15904,7 @@ When it's time to eat.</div>
       renderClue23(spot, isAnswer, themeId, clueNum = 23) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 5) : 'COUCH';
+        const target = (cleaned) ? cleaned.slice(0, 5) : 'COUCH';
         const word = (target || 'COUCH').toUpperCase();
         const letters = word.split('');
         const count = Math.min(5, Math.max(1, letters.length));
@@ -15010,7 +16037,7 @@ When it's time to eat.</div>
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const isTheme1 = (theme === 1);
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 6) : 'PANTRY';
+        const target = (cleaned) ? cleaned.slice(0, 6) : 'PANTRY';
         const word = (target || 'PANTRY').toUpperCase();
 
         const lowercaseShapeIds = new Set([4, 5, 11, 13]);
@@ -15135,7 +16162,7 @@ When it's time to eat.</div>
         const diceWord = isTheme2_4 ? 'eggs' : 'dice';
         const poem = `Count the numbers on the ${diceWord}.<br>Add or subtract them as shown,<br>then match your answer to the numbered<br>letters above to reveal the hidden clue.`;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 12) : 'DINING TABLE';
+        const target = (cleaned) ? cleaned.slice(0, 12) : 'DINING TABLE';
         const puzzleData = BunnyChickDicePuzzle.getPuzzleData(target);
         const cfg = {
           headerY: 62.4,
@@ -15219,7 +16246,7 @@ When it's time to eat.</div>
       renderClue25(spot, isAnswer, themeId, clueNum = 25) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const target = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 8) : 'LAUNDRY';
+        const target = (cleaned) ? cleaned.slice(0, 8) : 'LAUNDRY';
         const word = target.toUpperCase();
         const letters = word.split('');
 
@@ -15390,7 +16417,7 @@ When it's time to eat.</div>
       renderClue26(spot, isAnswer, themeId, clueNum = 26) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const targetWord = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER') && cleaned !== 'LIVINGROOM') ? cleaned.replace(/[^A-Z]/g, '') : 'TELEVISION';
+        const targetWord = (cleaned && cleaned !== 'LIVINGROOM') ? cleaned.replace(/[^A-Z]/g, '') : 'TELEVISION';
         const letters = (targetWord || 'TELEVISION').toUpperCase().split('');
 
         const isDesign2Or4 = (theme === 2 || theme === 4);
@@ -15543,7 +16570,7 @@ When it's time to eat.</div>
       renderClue27(spot, isAnswer, themeId, clueNum = 27) {
         const theme = parseInt(themeId) || (typeof AppState !== 'undefined' ? AppState.selectedTheme : 1) || 1;
         const cleaned = this.cleanLetters(spot);
-        const targetWord = (cleaned && !cleaned.startsWith('LOCATION') && !cleaned.startsWith('ANSWER')) ? cleaned.slice(0, 12) : 'FRIDGE';
+        const targetWord = (cleaned) ? cleaned.slice(0, 12) : 'FRIDGE';
         const letters = targetWord.toUpperCase().split('');
 
         const count = letters.length;
@@ -15860,14 +16887,14 @@ When it's time to eat.</div>
           listHtml += `
             <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
               <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE ${i}-</span>
-              <span style="font-weight:${clueWeight};">${loc}</span>
+              <span style="font-weight:${clueWeight};">${escapeHtml(loc)}</span>
             </div>
           `;
         }
         listHtml += `
           <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25; margin-top:6px;">
             <span style="font-weight:${clueWeight}; margin-right:4px;">GIFT LOCATION-</span>
-            <span style="font-weight:${clueWeight};">${giftLead}</span>
+            <span style="font-weight:${clueWeight};">${escapeHtml(giftLead)}</span>
           </div>
         `;
         listHtml += `</div>`;
@@ -15887,7 +16914,7 @@ When it's time to eat.</div>
           listHtml += `
             <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
               <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE ${i}-</span>
-              <span style="font-weight:${clueWeight};">${loc}</span>
+              <span style="font-weight:${clueWeight};">${escapeHtml(loc)}</span>
             </div>
           `;
         }
@@ -15900,14 +16927,14 @@ When it's time to eat.</div>
           listHtml += `
             <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
               <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE ${i}-</span>
-              <span style="font-weight:${clueWeight};">${loc}</span>
+              <span style="font-weight:${clueWeight};">${escapeHtml(loc)}</span>
             </div>
           `;
         }
         listHtml += `
           <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25; margin-top:6px;">
             <span style="font-weight:${clueWeight}; margin-right:4px;">GIFT LOCATION-</span>
-            <span style="font-weight:${clueWeight};">${giftLead}</span>
+            <span style="font-weight:${clueWeight};">${escapeHtml(giftLead)}</span>
           </div>
         `;
         listHtml += `</div></div>`;
@@ -15950,7 +16977,7 @@ When it's time to eat.</div>
 
           <!-- Instructions -->
           <div style="position:absolute; top:122px; left:40px; width:400px; font-family:var(--font-roboto); font-size:16px; font-weight:400; line-height:1.4; color:#2c1810; text-align:left;">
-            Give CLUE 1 with the letter. Hide the remaining clues in the locations listed below. (CLUE 1's answer will lead them to the ${firstLead.toLowerCase()}, etc.) Clue ${count} will lead them to the ${giftLead.toLowerCase()} and the gift.
+            Give CLUE 1 with the letter. Hide the remaining clues in the locations listed below. (CLUE 1's answer will lead them to the ${escapeHtml(firstLead.toLowerCase())}, etc.) Clue ${count} will lead them to the ${escapeHtml(giftLead.toLowerCase())} and the gift.
           </div>
 
           <!-- Clue List -->
@@ -16087,7 +17114,7 @@ From your friend</div>
     function preparePrintDocument(isAnswerMode = false) {
       const root = document.getElementById('print-sheet-root');
       if (!root) return;
-      root.className = `print-root layout-${PrintState.layout} paper-${PrintState.paperSize || 'a4'}`;
+      root.className = `print-root layout-${PrintState.layout} paper-a4`;
 
       const cluesToPrint = getActiveHuntClues();
       const fontClass = (AppState.selectedTheme === 2 || AppState.selectedTheme === 4) ? "theme-font-baskerville" : "theme-font-franklin";
@@ -16346,19 +17373,19 @@ From your friend</div>
         if (s && typeof s === 'object') {
           const merged = {
             ...item,
-            location: typeof s.location === 'string' ? s.location.replace(/[0-9]/g, '') : item.location,
+            location: typeof s.location === 'string' ? normalizeLocationCanonical(s.location) : item.location,
             placeholder: (typeof s.placeholder === 'string' && s.placeholder) ? s.placeholder : item.placeholder,
             disabled: !!s.disabled,
             staticChecked: s.staticChecked !== false
           };
           merged.selectedForHunt = (typeof s.selectedForHunt === 'boolean')
-            ? s.selectedForHunt
-            : (!merged.disabled && (merged.isStatic ? merged.staticChecked !== false : (merged.location || '').trim().length > 0));
+            ? (s.selectedForHunt && (merged.isStatic ? merged.staticChecked !== false : getLetterCount(merged.location) > 0))
+            : (!merged.disabled && (merged.isStatic ? merged.staticChecked !== false : getLetterCount(merged.location) > 0));
           return merged;
         }
         return {
           ...item,
-          selectedForHunt: !item.disabled && (item.isStatic ? item.staticChecked !== false : (item.location || '').trim().length > 0)
+          selectedForHunt: !item.disabled && (item.isStatic ? item.staticChecked !== false : getLetterCount(item.location) > 0)
         };
       });
 
@@ -16367,9 +17394,6 @@ From your friend</div>
         : (AppState.selectedTheme || 1);
       selectTheme(restoredTheme);
 
-      if (saved && (saved.paperSize === 'a4' || saved.paperSize === 'letter') && typeof selectPaperSize === 'function') {
-        selectPaperSize(saved.paperSize);
-      }
       if (saved && (saved.layout === 'portrait' || saved.layout === 'landscape') && typeof selectPrintLayout === 'function') {
         selectPrintLayout(saved.layout);
       }
@@ -16407,6 +17431,22 @@ From your friend</div>
       });
     });
   </script>
+  <div class="step3-print-overlay" id="step3-print-overlay" aria-live="polite">
+    <div class="loading-overlay-card">
+      <div class="loading-overlay-head">
+        <span class="loading-overlay-title" id="step3-overlay-title">Loading graphics...</span>
+        <span class="loading-overlay-pct" id="step3-overlay-pct">0%</span>
+      </div>
+      <div class="loading-overlay-track" id="step3-overlay-track">
+        <div class="loading-overlay-fill" id="step3-overlay-fill"></div>
+      </div>
+      <div class="loading-overlay-count" id="step3-overlay-count" style="display:none;"></div>
+      <p class="loading-overlay-sub" id="step3-overlay-sub" style="display:none;"></p>
+      <div class="loading-overlay-actions" id="step3-overlay-actions">
+        <button type="button" class="loading-overlay-btn" onclick="cancelStep3PrintOverlay()">Close</button>
+      </div>
+    </div>
+  </div>
   <div id="print-sheet-root"></div>
 
 </body>

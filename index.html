@@ -9624,8 +9624,14 @@
     }
 
     function getInvalidLocationMessage(rawValue) {
-      return /[0-9]/.test(rawValue || '')
-        ? "Numbers are not allowed in hiding spots. Use letters only."
+      const s = rawValue || '';
+      const hasDigits = /[0-9]/.test(s);
+      const hasOther = /[^a-zA-Z0-9 ]/.test(s);
+      if (hasDigits && hasOther) {
+        return "Only English letters (A–Z) and spaces are allowed. Numbers and other characters were removed.";
+      }
+      return hasDigits
+        ? "Numbers are not allowed in hiding spots. Use English letters (A–Z) only."
         : "Only English letters (A–Z) and spaces are allowed in hiding spots.";
     }
 
@@ -12851,10 +12857,101 @@
       if (overlay) overlay.style.display = 'flex';
     }
 
+    const svgImageLoadCache = new Map();
+    const FONT_READY_TIMEOUT_MS = 4000;
+
+    function stripRetryParam(rawUrl) {
+      return String(rawUrl || '').replace(/([?&])retry=\d+$/, '').replace(/[?&]$/, '');
+    }
+
+    function getSvgImageHref(svgImgEl) {
+      if (!svgImgEl) return '';
+      const direct = (typeof svgImgEl.getAttribute === 'function')
+        ? (svgImgEl.getAttribute('href') || svgImgEl.getAttribute('xlink:href') || '')
+        : '';
+      if (direct) return direct;
+      if (svgImgEl.href && typeof svgImgEl.href.baseVal === 'string') return svgImgEl.href.baseVal;
+      return '';
+    }
+
+    function getContainerSvgImages(containerEl) {
+      if (!containerEl || typeof containerEl.querySelectorAll !== 'function') return [];
+      const list = containerEl.querySelectorAll('image');
+      return list ? Array.from(list) : [];
+    }
+
+    function ensureSvgImagePreload(rawUrl, forceRetry = false) {
+      const cleanUrl = stripRetryParam(rawUrl);
+      if (!cleanUrl || /^data:/i.test(cleanUrl)) return null;
+
+      const existing = svgImageLoadCache.get(cleanUrl);
+      if (existing && (!forceRetry || existing.state === 'ready')) {
+        return existing;
+      }
+
+      if (typeof Image !== 'function') {
+        const fallback = { state: 'ready', img: null, url: cleanUrl };
+        svgImageLoadCache.set(cleanUrl, fallback);
+        return fallback;
+      }
+
+      const fetchUrl = forceRetry
+        ? `${cleanUrl}${cleanUrl.includes('?') ? '&' : '?'}retry=${Date.now()}`
+        : cleanUrl;
+      const loader = new Image();
+      const entry = { state: 'pending', img: loader, url: fetchUrl };
+      svgImageLoadCache.set(cleanUrl, entry);
+
+      const settle = (ok) => {
+        if (svgImageLoadCache.get(cleanUrl) !== entry) return;
+        entry.state = ok ? 'ready' : 'error';
+      };
+      if (typeof loader.addEventListener === 'function') {
+        loader.addEventListener('load', () => settle(loader.naturalWidth > 0), { once: true });
+        loader.addEventListener('error', () => settle(false), { once: true });
+      } else {
+        loader.onload = () => settle(loader.naturalWidth > 0);
+        loader.onerror = () => settle(false);
+      }
+      loader.src = fetchUrl;
+      if (loader.complete) {
+        settle(loader.naturalWidth > 0);
+      }
+      return entry;
+    }
+
+    function areFontsReadyNow() {
+      if (typeof document === 'undefined' || !document.fonts) return true;
+      return document.fonts.status === 'loaded';
+    }
+
+    async function waitForFontsReady(timeoutMs = FONT_READY_TIMEOUT_MS) {
+      if (typeof document === 'undefined' || !document.fonts || !document.fonts.ready) return;
+      if (document.fonts.status === 'loaded') return;
+      let timer = null;
+      try {
+        await Promise.race([
+          document.fonts.ready.catch(() => { }),
+          new Promise(resolve => { timer = setTimeout(resolve, timeoutMs); })
+        ]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     function areContainerImagesReady(containerEl) {
       if (!containerEl) return true;
       const imgs = Array.from(containerEl.querySelectorAll('img'));
-      return imgs.every(img => img.complete && img.naturalWidth > 0);
+      if (!imgs.every(img => img.complete && img.naturalWidth > 0)) return false;
+
+      const svgImgs = getContainerSvgImages(containerEl);
+      for (const svgImg of svgImgs) {
+        const cleanUrl = stripRetryParam(getSvgImageHref(svgImg));
+        if (!cleanUrl || /^data:/i.test(cleanUrl)) continue;
+        const cached = svgImageLoadCache.get(cleanUrl);
+        if (!cached || cached.state !== 'ready') return false;
+      }
+      return true;
     }
 
     function cancelImageLoadRun(runState) {
@@ -12886,8 +12983,9 @@
       cancelImageLoadRun(runState);
       const myRunId = runState.runId;
       const imgs = containerEl ? Array.from(containerEl.querySelectorAll('img')) : [];
+      const svgImgs = getContainerSvgImages(containerEl);
 
-      if (imgs.length === 0) {
+      if (imgs.length === 0 && svgImgs.length === 0) {
         if (onUpdate) onUpdate({ status: 'ready', pct: 100, readyCount: 0, totalCount: 0, timedOut: false, runId: myRunId });
         return myRunId;
       }
@@ -12895,7 +12993,7 @@
       const urlEntries = new Map();
       imgs.forEach(img => {
         const rawSrc = img.getAttribute('src') || img.src || '';
-        const cleanUrl = rawSrc.replace(/([?&])retry=\d+$/, '').replace(/[?&]$/, '');
+        const cleanUrl = stripRetryParam(rawSrc);
         if (!cleanUrl) return;
         if (forceRetryBroken && img.naturalWidth === 0) {
           const sep = cleanUrl.includes('?') ? '&' : '?';
@@ -12905,6 +13003,27 @@
           urlEntries.set(cleanUrl, { state: 'pending', els: [] });
         }
         urlEntries.get(cleanUrl).els.push(img);
+      });
+
+      svgImgs.forEach(svgImg => {
+        const rawHref = getSvgImageHref(svgImg);
+        const cleanUrl = stripRetryParam(rawHref);
+        if (!cleanUrl || /^data:/i.test(cleanUrl)) return;
+        const cached = svgImageLoadCache.get(cleanUrl);
+        const shouldRetry = forceRetryBroken && (!cached || cached.state !== 'ready');
+        const preloaded = ensureSvgImagePreload(cleanUrl, shouldRetry);
+        if (shouldRetry && preloaded && preloaded.url && typeof svgImg.setAttribute === 'function') {
+          svgImg.setAttribute('href', preloaded.url);
+        }
+        if (!urlEntries.has(cleanUrl)) {
+          urlEntries.set(cleanUrl, { state: 'pending', els: [] });
+        }
+        if (preloaded && preloaded.img) {
+          const entryEls = urlEntries.get(cleanUrl).els;
+          if (!entryEls.includes(preloaded.img)) entryEls.push(preloaded.img);
+        } else if (preloaded && preloaded.state === 'ready') {
+          urlEntries.get(cleanUrl).state = 'ready';
+        }
       });
 
       const entries = Array.from(urlEntries.values());
@@ -13197,9 +13316,15 @@
       });
     }
 
+    const PRELOAD_CONCURRENCY = 6;
+    let _preloadQueueRunId = 0;
+    let _activePreloadThemeId = null;
+    let _preloadInFlight = 0;
+    let _activePreloadPump = null;
+
     function preloadThemeAssets(themeId = (typeof AppState !== 'undefined' && AppState.selectedTheme) ? AppState.selectedTheme : 1) {
       if (_preloadedThemeSet.has(themeId)) return;
-      _preloadedThemeSet.add(themeId);
+      if (_activePreloadThemeId === themeId) return;
 
       const urls = [];
       // Shared core assets across all themes (deduplicated per URL below)
@@ -13253,14 +13378,65 @@
         for (let i = 1; i <= 12; i++) urls.push(`assets/theme 4/border ${i}.png`);
       }
 
+      const pendingUrls = [];
+      const seenInBatch = new Set();
       urls.forEach(url => {
-        if (_preloadedAssetUrls.has(url)) return;
-        _preloadedAssetUrls.add(url);
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = url;
-        if (img.decode) img.decode().catch(() => { });
+        if (_preloadedAssetUrls.has(url) || seenInBatch.has(url)) return;
+        seenInBatch.add(url);
+        pendingUrls.push(url);
       });
+
+      if (pendingUrls.length === 0) {
+        _preloadedThemeSet.add(themeId);
+        return;
+      }
+
+      const myQueueId = ++_preloadQueueRunId;
+      _activePreloadThemeId = themeId;
+      let nextIdx = 0;
+
+      const pump = () => {
+        if (myQueueId !== _preloadQueueRunId) return;
+        while (_preloadInFlight < PRELOAD_CONCURRENCY && nextIdx < pendingUrls.length) {
+          const url = pendingUrls[nextIdx++];
+          if (_preloadedAssetUrls.has(url)) continue;
+          _preloadedAssetUrls.add(url);
+          _preloadInFlight++;
+
+          const img = new Image();
+          img.decoding = 'async';
+          try { img.fetchPriority = 'low'; } catch (_) { }
+
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            _preloadInFlight = Math.max(0, _preloadInFlight - 1);
+            if (typeof _activePreloadPump === 'function') _activePreloadPump();
+          };
+
+          if (typeof img.addEventListener === 'function') {
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          } else {
+            img.onload = done;
+            img.onerror = done;
+          }
+
+          img.src = url;
+          if (img.decode) img.decode().catch(() => { });
+          if (img.complete) done();
+        }
+
+        if (nextIdx >= pendingUrls.length && myQueueId === _preloadQueueRunId) {
+          _preloadedThemeSet.add(themeId);
+          _activePreloadThemeId = null;
+          _activePreloadPump = null;
+        }
+      };
+
+      _activePreloadPump = pump;
+      pump();
     }
 
     // Keep backwards compatibility for any external callers
@@ -13385,7 +13561,16 @@
           if (status === 'ready' && !completed) {
             completed = true;
             if (Step3PrintState.slowTimer) { clearTimeout(Step3PrintState.slowTimer); Step3PrintState.slowTimer = null; }
-            finishStep3OverlayAndPrint(runId);
+            if (areFontsReadyNow()) {
+              finishStep3OverlayAndPrint(runId);
+            } else {
+              const { titleEl } = getOverlayEls('step3');
+              if (titleEl) titleEl.textContent = 'Loading fonts...';
+              waitForFontsReady().then(() => {
+                if (runId !== Step3PrintState.runId || !Step3PrintState.isOverlayOpen) return;
+                finishStep3OverlayAndPrint(runId);
+              });
+            }
           } else if (status === 'error' && !completed) {
             completed = true;
             if (Step3PrintState.slowTimer) { clearTimeout(Step3PrintState.slowTimer); Step3PrintState.slowTimer = null; }
@@ -13460,7 +13645,7 @@
 
         Step3PrintState.activeMode = mode;
         const root = document.getElementById('print-sheet-root');
-        if (areContainerImagesReady(root)) {
+        if (areContainerImagesReady(root) && areFontsReadyNow()) {
           executePrintNow(mode);
         } else {
           openStep3PrintLoadingOverlay(false);
@@ -16067,7 +16252,7 @@ When it's time to eat.</div>
           2: 'rgb(133, 173, 201)', // Row 2 (48.png)
           3: 'rgb(202, 194, 131)', // Row 3 (41.png)
           4: 'rgb(153, 151, 159)', // Row 4 (E11.png)
-          5: 'rgb(231, 182, 100)', // Row 5 (E7.png)
+          5: 'rgb(226, 132, 166)', // Row 5 (E7.png - pink)
           6: 'rgb(186, 174, 214)', // Row 6 (39.png)
           7: 'rgb(186, 224, 163)', // Row 7 (42.png)
           8: 'rgb(181, 138, 171)'  // Row 8 (49.png)
@@ -16711,22 +16896,22 @@ When it's time to eat.</div>
 
         const shapeDefs = [
           { id: 1, sides: 4, isOdd: false, defaultLetter: 'B', slotSize: 90, imgSize: 71, ox: 15, oy: -17, lox: 7, loy: 12, lfs: 46 },
-          { id: 2, sides: 3, isOdd: true, wordIdx: 0, defaultLetter: 'P', slotSize: 75, imgSize: 75, ox: 18, oy: -10, lox: 0, loy: -11, lfs: 30 },
-          { id: 3, sides: 7, isOdd: true, wordIdx: 4, defaultLetter: 'R', slotSize: 71, imgSize: 71, ox: 31, oy: -10, lox: 0, loy: 3, lfs: 46 },
-          { id: 4, sides: 3, isOdd: true, wordIdx: 3, defaultLetter: 't', slotSize: 81, imgSize: 81, ox: 35, oy: -14, lox: -2, loy: 9, lfs: 46 },
+          { id: 2, sides: 3, isOdd: true, wordIdx: 0, slotSize: 75, imgSize: 75, ox: 18, oy: -10, lox: 0, loy: -11, lfs: 30 },
+          { id: 3, sides: 7, isOdd: true, wordIdx: 4, decoyId: 6, decoySides: 6, decoyLetter: 'G', slotSize: 71, imgSize: 71, ox: 31, oy: -10, lox: 0, loy: 3, lfs: 46 },
+          { id: 4, sides: 3, isOdd: true, wordIdx: 3, decoyId: 12, decoySides: 4, decoyLetter: 'H', slotSize: 81, imgSize: 81, ox: 35, oy: -14, lox: -2, loy: 9, lfs: 46 },
 
           { id: 5, sides: 8, isOdd: false, defaultLetter: 'k', slotSize: 75, imgSize: 75, ox: 34, oy: -14, lox: 1, loy: 4, lfs: 46 },
           { id: 6, sides: 6, isOdd: false, defaultLetter: 'T', slotSize: 94, imgSize: 74, ox: 33, oy: -24, lox: 0, loy: 17, lfs: 46 },
           { id: 7, sides: 10, isOdd: false, defaultLetter: 'M', slotSize: 74, imgSize: 74, ox: 34, oy: -15, lox: 0, loy: 0, lfs: 46 },
-          { id: 8, sides: 9, isOdd: true, wordIdx: 2, defaultLetter: 'N', slotSize: 90, imgSize: 75, ox: 30, oy: -25, lox: 0, loy: 11, lfs: 46 },
+          { id: 8, sides: 9, isOdd: true, wordIdx: 2, decoyId: 9, decoySides: 4, decoyLetter: 'L', slotSize: 90, imgSize: 75, ox: 30, oy: -25, lox: 0, loy: 11, lfs: 46 },
 
           { id: 9, sides: 4, isOdd: false, defaultLetter: 'O', slotSize: 70, imgSize: 70, ox: 31, oy: -18, lox: 0, loy: 3, lfs: 46 },
           { id: 10, sides: 4, isOdd: false, defaultLetter: 'D', slotSize: 83, imgSize: 83, ox: 44, oy: -19, lox: 0, loy: 0, lfs: 46 },
-          { id: 11, sides: 5, isOdd: true, wordIdx: 1, defaultLetter: 'a', slotSize: 73, imgSize: 73, ox: 48, oy: -27, lox: 0, loy: 2, lfs: 46 },
+          { id: 11, sides: 5, isOdd: true, wordIdx: 1, decoyId: 10, decoySides: 4, decoyLetter: 'V', slotSize: 73, imgSize: 73, ox: 48, oy: -27, lox: 0, loy: 2, lfs: 46 },
           { id: 12, sides: 4, isOdd: false, defaultLetter: 'P', slotSize: 92, imgSize: 58, ox: 44, oy: -39, lox: -5, loy: 19, lfs: 46 },
 
           { id: 13, sides: 8, isOdd: false, defaultLetter: 'c', slotSize: 83, imgSize: 64, ox: 24, oy: -32, lox: 0, loy: 9, lfs: 46 },
-          { id: 14, sides: 5, isOdd: true, wordIdx: 5, defaultLetter: 'Y', slotSize: 77, imgSize: 77, ox: 33, oy: -25, lox: 0, loy: 4, lfs: 46 }
+          { id: 14, sides: 5, isOdd: true, wordIdx: 5, decoyId: 13, decoySides: 8, decoyLetter: 'Z', slotSize: 77, imgSize: 77, ox: 33, oy: -25, lox: 0, loy: 4, lfs: 46 }
         ];
 
         const rows = [
@@ -16740,20 +16925,27 @@ When it's time to eat.</div>
         rows.forEach(row => {
           let itemsHtml = '';
           row.forEach(shape => {
-            let letter = shape.defaultLetter;
-            if (shape.isOdd && typeof shape.wordIdx === 'number') {
-              letter = (word && shape.wordIdx < word.length) ? word[shape.wordIdx] : shape.defaultLetter;
+            const isUnusedOdd = shape.isOdd && typeof shape.wordIdx === 'number' && shape.wordIdx >= word.length;
+            const effectiveOdd = shape.isOdd && !isUnusedOdd;
+            const effectiveId = isUnusedOdd ? shape.decoyId : shape.id;
+            const effectiveLox = isUnusedOdd ? 0 : shape.lox;
+            const effectiveLoy = isUnusedOdd ? 0 : shape.loy;
+            const effectiveImgSize = isUnusedOdd ? 71 : shape.imgSize;
+
+            let letter = isUnusedOdd ? shape.decoyLetter : (shape.defaultLetter || '');
+            if (effectiveOdd && typeof shape.wordIdx === 'number') {
+              letter = word[shape.wordIdx];
             }
             letter = lowercaseShapeIds.has(shape.id) ? letter.toLowerCase() : letter.toUpperCase();
 
-            const isCrossed = isAnswer && !shape.isOdd;
-            const isAlt = [1, 6, 8, 12, 13].includes(shape.id);
-            const imgSrc = `assets/graphics/clue22/${shape.id}.png`;
+            const isCrossed = isAnswer && !effectiveOdd;
+            const isAlt = !isUnusedOdd && [1, 6, 8, 12, 13].includes(shape.id);
+            const imgSrc = `assets/graphics/clue22/${effectiveId}.png`;
             itemsHtml += `
               <div class="clue22-shape-item ${isCrossed ? 'crossed-out' : ''}" style="width:${shape.slotSize}px; height:${shape.slotSize}px; transform: translate(${shape.ox}px, ${shape.oy}px);">
-                <img class="clue22-shape-img" src="${imgSrc}" style="width:${shape.imgSize}px; height:${shape.imgSize}px; ${isAlt ? `transform: translate(${shape.lox}px, ${shape.loy}px);` : ''}" alt="Shape ${shape.id}">
-                <span class="clue22-shape-letter" style="font-size:${shape.lfs}px; transform: translate(calc(-50% + ${shape.lox}px), calc(-50% + ${shape.loy}px));">${escapeHtml(letter)}</span>
-                ${isCrossed ? `<div class="clue22-shape-crossout" style="transform: translate(calc(-50% + ${shape.lox}px), calc(-50% + ${shape.loy}px));">✕</div>` : ''}
+                <img class="clue22-shape-img" src="${imgSrc}" style="width:${effectiveImgSize}px; height:${effectiveImgSize}px; ${isAlt ? `transform: translate(${effectiveLox}px, ${effectiveLoy}px);` : ''}" alt="Shape ${effectiveId}">
+                <span class="clue22-shape-letter" style="font-size:${shape.lfs}px; transform: translate(calc(-50% + ${effectiveLox}px), calc(-50% + ${effectiveLoy}px));">${escapeHtml(letter)}</span>
+                ${isCrossed ? `<div class="clue22-shape-crossout" style="transform: translate(calc(-50% + ${effectiveLox}px), calc(-50% + ${effectiveLoy}px));">✕</div>` : ''}
               </div>
             `;
           });
@@ -16761,8 +16953,8 @@ When it's time to eat.</div>
         });
 
         let dashesHtml = '';
-        for (let i = 0; i < 6; i++) {
-          const char = (word && i < word.length) ? word[i] : '';
+        for (let i = 0; i < word.length; i++) {
+          const char = word[i];
           dashesHtml += `
             <div class="clue22-dash-slot">
               <span class="clue22-dash-letter" style="${isAnswer ? '' : 'visibility: hidden;'}">
@@ -17533,6 +17725,13 @@ When it's time to eat.</div>
       const count = activeClues.length > 0 ? activeClues.length : 12;
       const isTwoCol = count > 12;
       const theme = AppState.selectedTheme || 1;
+      const isCompact = count > 24;
+      const listTop = isCompact ? 230 : 246;
+      const listFontSize = isCompact ? 12.5 : 14;
+      const listLineHeight = isCompact ? 1.2 : 1.25;
+      const rowGap = isCompact ? 5 : 10;
+      const colGap = isCompact ? 20 : 24;
+      const giftMarginTop = isCompact ? 4 : 6;
       const isBaskervilleTheme = (theme === 2 || theme === 4);
       const titleWeight = 400;
 
@@ -17542,9 +17741,9 @@ When it's time to eat.</div>
 
       let listHtml = '';
       if (!isTwoCol) {
-        listHtml = `<div style="display:flex; flex-direction:column; gap:10px;">`;
+        listHtml = `<div style="display:flex; flex-direction:column; gap:${rowGap}px;">`;
         listHtml += `
-          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
+          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:${listLineHeight};">
             <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE 1-</span>
             <span style="font-weight:${clueWeight};">Give with Letter</span>
           </div>
@@ -17552,14 +17751,14 @@ When it's time to eat.</div>
         for (let i = 2; i <= count; i++) {
           const loc = (activeClues[i - 2] && activeClues[i - 2].location && activeClues[i - 2].location.trim()) ? activeClues[i - 2].location.trim() : `Location ${i}`;
           listHtml += `
-            <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
+            <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:${listLineHeight};">
               <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE ${i}-</span>
               <span style="font-weight:${clueWeight};">${escapeHtml(loc)}</span>
             </div>
           `;
         }
         listHtml += `
-          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25; margin-top:6px;">
+          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:${listLineHeight}; margin-top:${giftMarginTop}px;">
             <span style="font-weight:${clueWeight}; margin-right:4px;">GIFT LOCATION-</span>
             <span style="font-weight:${clueWeight};">${escapeHtml(giftLead)}</span>
           </div>
@@ -17567,11 +17766,11 @@ When it's time to eat.</div>
         listHtml += `</div>`;
       } else {
         const half = Math.ceil(count / 2);
-        listHtml = `<div style="display:flex; flex-direction:row; gap:24px;">`;
+        listHtml = `<div style="display:flex; flex-direction:row; gap:${colGap}px;">`;
         // Col 1
-        listHtml += `<div style="display:flex; flex-direction:column; gap:10px;">`;
+        listHtml += `<div style="display:flex; flex-direction:column; gap:${rowGap}px;">`;
         listHtml += `
-          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
+          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:${listLineHeight};">
             <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE 1-</span>
             <span style="font-weight:${clueWeight};">Give with Letter</span>
           </div>
@@ -17579,7 +17778,7 @@ When it's time to eat.</div>
         for (let i = 2; i <= half; i++) {
           const loc = (activeClues[i - 2] && activeClues[i - 2].location && activeClues[i - 2].location.trim()) ? activeClues[i - 2].location.trim() : `Location ${i}`;
           listHtml += `
-            <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
+            <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:${listLineHeight};">
               <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE ${i}-</span>
               <span style="font-weight:${clueWeight};">${escapeHtml(loc)}</span>
             </div>
@@ -17588,18 +17787,18 @@ When it's time to eat.</div>
         listHtml += `</div>`;
 
         // Col 2
-        listHtml += `<div style="display:flex; flex-direction:column; gap:10px;">`;
+        listHtml += `<div style="display:flex; flex-direction:column; gap:${rowGap}px;">`;
         for (let i = half + 1; i <= count; i++) {
           const loc = (activeClues[i - 2] && activeClues[i - 2].location && activeClues[i - 2].location.trim()) ? activeClues[i - 2].location.trim() : `Location ${i}`;
           listHtml += `
-            <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25;">
+            <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:${listLineHeight};">
               <span style="font-weight:${clueWeight}; margin-right:4px;">CLUE ${i}-</span>
               <span style="font-weight:${clueWeight};">${escapeHtml(loc)}</span>
             </div>
           `;
         }
         listHtml += `
-          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:1.25; margin-top:6px;">
+          <div style="display:flex; align-items:baseline; white-space:nowrap; line-height:${listLineHeight}; margin-top:${giftMarginTop}px;">
             <span style="font-weight:${clueWeight}; margin-right:4px;">GIFT LOCATION-</span>
             <span style="font-weight:${clueWeight};">${escapeHtml(giftLead)}</span>
           </div>
@@ -17611,11 +17810,11 @@ When it's time to eat.</div>
       if (theme === 1) {
         cornerGfxHtml = `
           <!-- Bottom Corner Graphics (Design 1) -->
-          <div style="position:absolute; inset:0; pointer-events:none; z-index:15; overflow:hidden;">
-            <div style="position:absolute; left:-20px; bottom:35px; width:145px; transform:rotate(19deg); transform-origin:bottom left;">
+          <div style="position:absolute; inset:0; pointer-events:none; z-index:5; overflow:hidden;">
+            <div style="position:absolute; left:-14px; bottom:8px; width:108px; transform:rotate(19deg); transform-origin:bottom left;">
               <img src="assets/graphics/theme1/3.png" alt="Left Graphic" style="width:100%; height:auto; display:block;">
             </div>
-            <div style="position:absolute; right:-11px; bottom:22px; width:89px; transform:rotate(-16deg); transform-origin:bottom right;">
+            <div style="position:absolute; right:-6px; bottom:8px; width:64px; transform:rotate(-16deg); transform-origin:bottom right;">
               <img src="assets/graphics/theme1/5.png" alt="Right Graphic" style="width:100%; height:auto; display:block;">
             </div>
           </div>
@@ -17623,12 +17822,12 @@ When it's time to eat.</div>
       } else if (theme === 3) {
         cornerGfxHtml = `
           <!-- Bottom Corner Graphics (Design 3) -->
-          <div style="position:absolute; inset:0; pointer-events:none; z-index:15; overflow:hidden;">
-            <div style="position:absolute; left:6px; bottom:7px; width:97px; transform:rotate(-1deg); transform-origin:bottom left;">
-              <img src="assets/graphics/theme3/1.png" alt="Left Behind Graphic" style="position:absolute; left:11px; bottom:15px; width:65px; z-index:1; display:block;">
+          <div style="position:absolute; inset:0; pointer-events:none; z-index:5; overflow:hidden;">
+            <div style="position:absolute; left:4px; bottom:4px; width:78px; transform:rotate(-1deg); transform-origin:bottom left;">
+              <img src="assets/graphics/theme3/1.png" alt="Left Behind Graphic" style="position:absolute; left:9px; bottom:11px; width:48px; z-index:1; display:block;">
               <img src="assets/graphics/theme3/13.png" alt="Left Graphic" style="position:relative; width:100%; height:auto; z-index:2; display:block;">
             </div>
-            <div style="position:absolute; right:98px; bottom:-5px; width:99px; transform:rotate(-6deg) scaleX(-1); transform-origin:bottom right;">
+            <div style="position:absolute; right:6px; bottom:2px; width:72px; transform:rotate(-6deg) scaleX(-1); transform-origin:bottom right;">
               <img src="assets/graphics/theme3/16.png" alt="Right Graphic" style="width:100%; height:auto; display:block;">
             </div>
           </div>
@@ -17638,17 +17837,17 @@ When it's time to eat.</div>
       return `
         <div style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; font-family:var(--font-franklin);">
           <!-- Title -->
-          <div style="position:absolute; top:53px; left:0; width:100%; text-align:center; font-family:var(--font-baskerville); font-size:37px; font-weight:${titleWeight}; letter-spacing:1.5px; color:#2c1810; line-height:1.1; text-transform:uppercase;">
+          <div style="position:absolute; top:53px; left:0; width:100%; text-align:center; font-family:var(--font-baskerville); font-size:37px; font-weight:${titleWeight}; letter-spacing:1.5px; color:#2c1810; line-height:1.1; text-transform:uppercase; z-index:10;">
             HIDING ORDER!
           </div>
 
           <!-- Instructions -->
-          <div style="position:absolute; top:122px; left:40px; width:400px; font-family:var(--font-roboto); font-size:16px; font-weight:400; line-height:1.4; color:#2c1810; text-align:left;">
+          <div style="position:absolute; top:122px; left:40px; width:400px; font-family:var(--font-roboto); font-size:16px; font-weight:400; line-height:1.4; color:#2c1810; text-align:left; z-index:10;">
             Give CLUE 1 with the letter. Hide the remaining clues in the locations listed below. (CLUE 1's answer will lead them to the ${escapeHtml(firstLead.toLowerCase())}, etc.) Clue ${count} will lead them to the ${escapeHtml(giftLead.toLowerCase())} and the gift.
           </div>
 
           <!-- Clue List -->
-          <div style="position:absolute; top:246px; left:0; width:100%; display:flex; justify-content:center; font-family:var(--font-franklin); font-size:14px; color:#2c1810;">
+          <div style="position:absolute; top:${listTop}px; left:0; width:100%; display:flex; justify-content:center; font-family:var(--font-franklin); font-size:${listFontSize}px; color:#2c1810; z-index:10;">
             ${listHtml}
           </div>
 

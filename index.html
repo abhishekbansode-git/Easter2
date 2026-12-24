@@ -2432,22 +2432,6 @@
       z-index: -999;
     }
 
-    @media screen {
-      #print-sheet-root.safari-print-prep {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        overflow: visible;
-        opacity: 1;
-        visibility: visible;
-        pointer-events: none;
-        background: #ffffff;
-        z-index: -999;
-      }
-    }
-
     @keyframes spin {
       from {
         transform: rotate(0deg);
@@ -2744,88 +2728,6 @@
         -webkit-backface-visibility: visible !important;
         backface-visibility: visible !important;
         transform-style: flat !important;
-      }
-
-      /* Safari-only print fix: fit inside Safari's forced A4 margins (68->34 pages) with even centering */
-      html.is-safari-browser,
-      html.is-safari-browser body {
-        width: auto !important;
-        min-height: 0 !important;
-        height: auto !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-
-      html.is-safari-browser #print-sheet-root {
-        width: auto !important;
-        height: auto !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        display: block !important;
-      }
-
-      html.is-safari-browser .paper-a4.layout-portrait .print-page {
-        display: block !important;
-        position: relative !important;
-        box-sizing: border-box !important;
-        width: 180mm !important;
-        height: 256mm !important;
-        max-width: 180mm !important;
-        max-height: 256mm !important;
-        margin: 0 auto !important;
-        padding: 5mm 0 0 0 !important;
-        overflow: hidden !important;
-        page-break-after: always !important;
-        break-after: page !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      html.is-safari-browser .paper-a4.layout-portrait .print-page:last-child {
-        page-break-after: auto !important;
-        break-after: auto !important;
-      }
-
-      html.is-safari-browser .paper-a4 .card-scaler-portrait {
-        position: static !important;
-        display: block !important;
-        width: 480px !important;
-        height: 678.968px !important;
-        max-width: 480px !important;
-        max-height: 678.968px !important;
-        zoom: 1.37 !important;
-        transform: none !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
-      }
-
-      html.is-safari-browser .paper-a4.layout-landscape .print-page,
-      html.is-safari-browser .landscape-page {
-        width: 260mm !important;
-        height: 180mm !important;
-        max-width: 260mm !important;
-        max-height: 180mm !important;
-        margin: 0 auto !important;
-        overflow: hidden !important;
-      }
-
-      html.is-safari-browser .paper-a4 .card-scaler-landscape {
-        zoom: 0.96 !important;
-        transform: none !important;
-      }
-
-      html.is-safari-browser img:not(.maze-render-svg),
-      html.is-safari-browser .clue1-corner-bunny,
-      html.is-safari-browser .clue1-corner-bunny img,
-      html.is-safari-browser .theme-clue-graphic-wrap,
-      html.is-safari-browser .theme-clue-graphic-wrap img,
-      html.is-safari-browser .theme-clue-img,
-      html.is-safari-browser .clue3-graphics-container img,
-      html.is-safari-browser .clue-egg-img,
-      html.is-safari-browser .print-border-img {
-        -webkit-backface-visibility: visible !important;
-        backface-visibility: visible !important;
       }
 
       /* Shared Card Structure (Exact Step 2 Studio Alignment) */
@@ -9298,6 +9200,17 @@
           </div>
         </div>
 
+        <!-- US Letter Printing Tip Box -->
+        <div class="print-instructions-box">
+          <div class="print-instructions-icon">🖨️</div>
+          <div>
+            <div class="print-instructions-title">Printing Tip</div>
+            <div class="print-instructions-desc" style="font-size: 0.88rem; line-height: 1.5; color: #475569;">
+              These cards are formatted for <strong>A4</strong> paper. Using <strong>US Letter</strong> paper? Select <strong>Fit to page</strong> in your print dialog so nothing gets cut off.
+            </div>
+          </div>
+        </div>
+
         <!-- Copyright Notice Box -->
         <div class="print-instructions-box copyright-notice-box">
           <div class="print-instructions-icon">🔒</div>
@@ -9581,30 +9494,30 @@
 
     const DEFAULT_HUNT_CLUES = [
       { puzzleId: 1, name: "Pigpen Cipher", location: "Doormat", maxLen: 12, placeholder: "e.g. Doormat" },
-      { puzzleId: 2, name: "Tangled Paths", location: "Couch", maxLen: 5, placeholder: "e.g. Couch" },
+      { puzzleId: 2, name: "Tangled Paths", location: "Bed", maxLen: 5, placeholder: "e.g. Bed" },
       { puzzleId: 3, name: "Grid Decoder", location: "Kitchen", maxLen: 8, placeholder: "e.g. Kitchen" },
       { puzzleId: 4, name: "Morse Code", location: "Pillow", maxLen: 12, placeholder: "e.g. Pillow" },
-      { puzzleId: 5, name: "Wheel Decoder", location: "Fridge", maxLen: 14, placeholder: "e.g. Fridge" },
+      { puzzleId: 5, name: "Wheel Decoder", location: "Bookshelf", maxLen: 14, placeholder: "e.g. Bookshelf" },
       { puzzleId: 6, name: "Missing Letters", location: "Oven", maxLen: 15, placeholder: "e.g. Oven" },
       { puzzleId: 7, name: "Egg Maze", location: "Library", maxLen: 10, placeholder: "e.g. Library" },
       { puzzleId: 8, name: "Word Scramble", location: "Shower", maxLen: 7, placeholder: "e.g. Shower" },
       { puzzleId: 9, name: "Hidden Word Grid", location: "Wardrobe", maxLen: 8, placeholder: "e.g. Wardrobe" },
-      { puzzleId: 10, name: "Egg Arithmetic Cipher", location: "Laundry", maxLen: 7, placeholder: "e.g. Laundry" },
+      { puzzleId: 10, name: "Egg Arithmetic Cipher", location: "Kettle", maxLen: 7, placeholder: "e.g. Kettle" },
       { puzzleId: 11, name: "Egg Scramble Shape Decoder", location: "Garage", maxLen: 6, placeholder: "e.g. Garage" },
-      { puzzleId: 12, name: "Grid Arrow Decoder", location: "Dining Table", maxLen: 11, placeholder: "e.g. Dining Table" },
+      { puzzleId: 12, name: "Grid Arrow Decoder", location: "Fireplace", maxLen: 11, placeholder: "e.g. Fireplace" },
       { puzzleId: 13, name: "Secret Egg Decoder", location: "Light", maxLen: 8, placeholder: "e.g. Light" },
-      { puzzleId: 14, name: "Mirrored Letter Grid", location: "Fridge", maxLen: 10, placeholder: "e.g. Fridge" },
+      { puzzleId: 14, name: "Mirrored Letter Grid", location: "Microwave", maxLen: 10, placeholder: "e.g. Microwave" },
       { puzzleId: 15, name: "Clock Cipher", location: "Chair", maxLen: 5, placeholder: "e.g. Chair" },
-      { puzzleId: 16, name: "Strip Puzzle", location: "Pillow", maxLen: 6, placeholder: "e.g. Pillow" },
+      { puzzleId: 16, name: "Strip Puzzle", location: "Mirror", maxLen: 6, placeholder: "e.g. Mirror" },
       { puzzleId: 17, name: "Braille Cipher", location: "Cupboard", maxLen: 10, placeholder: "e.g. Cupboard" },
-      { puzzleId: 18, name: "Hue Match Grid", location: "Couch", maxLen: 6, placeholder: "e.g. Couch" },
-      { puzzleId: 19, name: "Keypad Tap Code", location: "Fridge", maxLen: 10, placeholder: "e.g. Fridge" },
-      { puzzleId: 20, name: "Easter Egg Count Wheel", location: "Shower", maxLen: 6, placeholder: "e.g. Shower" },
+      { puzzleId: 18, name: "Hue Match Grid", location: "Closet", maxLen: 6, placeholder: "e.g. Closet" },
+      { puzzleId: 19, name: "Keypad Tap Code", location: "Shoe Rack", maxLen: 10, placeholder: "e.g. Shoe Rack" },
+      { puzzleId: 20, name: "Easter Egg Count Wheel", location: "Desk", maxLen: 6, placeholder: "e.g. Desk" },
       { puzzleId: 21, name: "Arrow Grid Path Code", location: "Laundry", maxLen: 10, placeholder: "e.g. Laundry" },
       { puzzleId: 22, name: "Shape Sides Odd/Even Code", location: "Pantry", maxLen: 6, placeholder: "e.g. Pantry" },
-      { puzzleId: 23, name: "Lock and Key Cipher", location: "Couch", maxLen: 5, placeholder: "e.g. Couch" },
-      { puzzleId: 24, name: "Bunny & Chick Dice Puzzle", location: "Dining Table", maxLen: 12, placeholder: "e.g. Dining Table" },
-      { puzzleId: 25, name: "Easter Cookie Letter Shift", location: "Laundry", maxLen: 8, placeholder: "e.g. Laundry" },
+      { puzzleId: 23, name: "Lock and Key Cipher", location: "Lamp", maxLen: 5, placeholder: "e.g. Lamp" },
+      { puzzleId: 24, name: "Bunny & Chick Dice Puzzle", location: "Coat Rack", maxLen: 12, placeholder: "e.g. Coat Rack" },
+      { puzzleId: 25, name: "Easter Cookie Letter Shift", location: "Blanket", maxLen: 8, placeholder: "e.g. Blanket" },
       { puzzleId: 26, name: "Spot The Difference", location: "Television", maxLen: 10, placeholder: "Television", isStatic: true },
       { puzzleId: 27, name: "Bunny Board Riddle", location: "Fridge", maxLen: 12, placeholder: "e.g. Fridge", isStatic: true },
       { puzzleId: 28, name: "Picture Puzzle", location: "Trash Can", maxLen: 15, placeholder: "e.g. Trash Can", isStatic: true },
@@ -13037,70 +12950,6 @@
       if (overlay) overlay.style.display = 'flex';
     }
 
-    const isSafariBrowser = (typeof navigator !== 'undefined') && /^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(navigator.userAgent || '');
-    if (isSafariBrowser && typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
-      document.documentElement.classList.add('is-safari-browser');
-    }
-    const decodedImgElements = (typeof WeakSet === 'function') ? new WeakSet() : null;
-    const SAFARI_DECODE_TIMEOUT_MS = 4000;
-    let currentPrintRootVersion = 0;
-    let safariPaintedVersion = -1;
-
-    function areSafariPrintBitmapsReady(containerEl) {
-      if (!isSafariBrowser) return true;
-      if (!containerEl || currentPrintRootVersion === 0 || safariPaintedVersion !== currentPrintRootVersion) return false;
-      if (!decodedImgElements) return true;
-      const imgs = Array.from(containerEl.querySelectorAll('img'));
-      return imgs.every(img => decodedImgElements.has(img));
-    }
-
-    function clearSafariPrintPrep() {
-      if (!isSafariBrowser) return;
-      const root = document.getElementById('print-sheet-root');
-      if (root && root.classList) root.classList.remove('safari-print-prep');
-    }
-
-    async function waitForSafariPrintPaint(containerEl, versionToMark, timeoutMs = SAFARI_DECODE_TIMEOUT_MS) {
-      if (!isSafariBrowser || !containerEl) return true;
-      if (containerEl.classList) containerEl.classList.add('safari-print-prep');
-      const imgs = Array.from(containerEl.querySelectorAll('img'));
-      let allDecoded = true;
-      const pending = imgs.map(img => {
-        if (decodedImgElements && decodedImgElements.has(img)) return Promise.resolve();
-        const p = (typeof img.decode === 'function')
-          ? img.decode().then(() => {
-              if (decodedImgElements) decodedImgElements.add(img);
-            }).catch(() => {
-              allDecoded = false;
-            })
-          : Promise.resolve().then(() => {
-              if (decodedImgElements) decodedImgElements.add(img);
-            });
-        return p;
-      });
-      let timedOut = false;
-      if (pending.length > 0) {
-        let timer = null;
-        try {
-          timedOut = await Promise.race([
-            Promise.all(pending).then(() => false),
-            new Promise(resolve => { timer = setTimeout(() => resolve(true), timeoutMs); })
-          ]);
-        } finally {
-          if (timer) clearTimeout(timer);
-        }
-      }
-      if (typeof requestAnimationFrame === 'function') {
-        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      }
-      await new Promise(r => setTimeout(r, 80));
-      const ok = allDecoded && !timedOut;
-      if (ok && versionToMark === currentPrintRootVersion) {
-        safariPaintedVersion = versionToMark;
-      }
-      return ok;
-    }
-
     const svgImageLoadCache = new Map();
     const FONT_READY_TIMEOUT_MS = 4000;
 
@@ -13737,7 +13586,6 @@
       const overlay = document.getElementById('step3-print-overlay');
       if (overlay) overlay.style.display = 'none';
       if (!Step3PrintState.isPrinting) {
-        clearSafariPrintPrep();
         setStep3ButtonsLocked(false);
       }
     }
@@ -13758,7 +13606,6 @@
         document.title = originalTitle;
         Step3PrintState.isPrinting = false;
         if (!Step3PrintState.isOverlayOpen) {
-          clearSafariPrintPrep();
           setStep3ButtonsLocked(false);
         }
       }
@@ -13835,30 +13682,19 @@
           if (status === 'ready' && !completed) {
             completed = true;
             if (Step3PrintState.slowTimer) { clearTimeout(Step3PrintState.slowTimer); Step3PrintState.slowTimer = null; }
-            const needFonts = !areFontsReadyNow();
-            const needSafariPaint = isSafariBrowser && !areSafariPrintBitmapsReady(root);
-            if (!needFonts && !needSafariPaint) {
+            if (areFontsReadyNow()) {
               finishStep3OverlayAndPrint(runId);
             } else {
               const { titleEl } = getOverlayEls('step3');
-              if (titleEl) titleEl.textContent = needFonts ? 'Loading fonts...' : 'Preparing print preview...';
-              const targetVer = currentPrintRootVersion;
-              Promise.all([
-                needFonts ? waitForFontsReady() : Promise.resolve(true),
-                needSafariPaint ? waitForSafariPrintPaint(root, targetVer) : Promise.resolve(true)
-              ]).then(([fontsOk, safariOk]) => {
+              if (titleEl) titleEl.textContent = 'Loading fonts...';
+              waitForFontsReady().then((fontsOk) => {
                 if (runId !== Step3PrintState.runId || !Step3PrintState.isOverlayOpen) return;
-                if (!fontsOk || !safariOk) {
-                  const subText = (!fontsOk && !safariOk)
-                    ? 'Fonts and some print graphics are still finishing loading. Tap Try Again, or Continue Anyway to print now.'
-                    : (!fontsOk
-                      ? 'Fonts are still loading on a slow connection. Tap Try Again, or Continue Anyway to print now.'
-                      : 'Some print graphics could not finish preparing in Safari. Tap Try Again, or Continue Anyway to print now.');
+                if (!fontsOk) {
                   setOverlayPausedState('step3', `
                     <button type="button" class="loading-overlay-btn primary" onclick="retryStep3PrintOverlay()">Try Again</button>
                     <button type="button" class="loading-overlay-btn" onclick="continueAnywayPrintOverlay()">Continue Anyway</button>
                     <button type="button" class="loading-overlay-btn" onclick="cancelStep3PrintOverlay()">Close</button>
-                  `, subText);
+                  `, 'Fonts are still loading on a slow connection. Tap Try Again, or Continue Anyway to print now.');
                   return;
                 }
                 finishStep3OverlayAndPrint(runId);
@@ -13938,7 +13774,7 @@
 
         Step3PrintState.activeMode = mode;
         const root = document.getElementById('print-sheet-root');
-        if (areContainerImagesReady(root) && areFontsReadyNow() && areSafariPrintBitmapsReady(root)) {
+        if (areContainerImagesReady(root) && areFontsReadyNow()) {
           executePrintNow(mode);
         } else {
           openStep3PrintLoadingOverlay(false);
@@ -18284,8 +18120,6 @@ From your friend</div>
     function preparePrintDocument(isAnswerMode = false) {
       const root = document.getElementById('print-sheet-root');
       if (!root) return;
-      currentPrintRootVersion += 1;
-      clearSafariPrintPrep();
       root.className = `print-root layout-${PrintState.layout} paper-a4`;
 
       const cluesToPrint = getActiveHuntClues();

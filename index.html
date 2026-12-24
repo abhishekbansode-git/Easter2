@@ -10020,6 +10020,27 @@
       return result;
     }
 
+    function hasAnyDuplicateLetter(str) {
+      const cleaned = (str || '').toUpperCase().replace(/[^A-Z]/g, '');
+      return new Set(cleaned.split('')).size < cleaned.length;
+    }
+
+    function stripDuplicateLetters(str) {
+      if (!str) return '';
+      let result = '';
+      const seen = new Set();
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (/[a-zA-Z]/.test(ch)) {
+          const up = ch.toUpperCase();
+          if (seen.has(up)) continue;
+          seen.add(up);
+        }
+        result += ch;
+      }
+      return result;
+    }
+
     function showLimitNoticeTemporarily(badge, input, maxLenOrMsg, duration = 1800, shake = false) {
       if (!badge) return;
       badge.textContent = (typeof maxLenOrMsg === 'string')
@@ -10123,6 +10144,18 @@
         ? (getActiveHuntClues()[currentPreviewClue - 1] || huntClues[currentPreviewClue - 1] || DEFAULT_HUNT_CLUES[currentPreviewClue - 1])
         : (typeof slotIndex === 'number' ? huntClues[slotIndex] : null);
       const puzzleId = targetItem ? targetItem.puzzleId : (isStep2 ? currentPreviewClue : null);
+      if (puzzleId === 6 || puzzleId === 20) {
+        if (hasAnyDuplicateLetter(nextVal)) {
+          e.preventDefault();
+          const puzzleLabel = puzzleId === 6 ? 'Missing Letters' : 'Egg Count Wheel';
+          if (badgeEl) {
+            showLimitNoticeTemporarily(badgeEl, e.target, 'No repeated letters', 1800, true);
+          } else if (typeof showMappingToast === 'function') {
+            showMappingToast(`${puzzleLabel} does not allow repeated letters.`);
+          }
+          return;
+        }
+      }
       if (puzzleId === 21) {
         if (hasConsecutiveDuplicateLetters(nextVal)) {
           e.preventDefault();
@@ -10322,6 +10355,14 @@
         input.value = value;
       }
 
+      if (item.puzzleId === 6 || item.puzzleId === 20) {
+        if (hasAnyDuplicateLetter(value)) {
+          value = stripDuplicateLetters(value);
+          if (input) input.value = value;
+          const puzzleLabel = item.puzzleId === 6 ? 'Missing Letters' : 'Egg Count Wheel';
+          showMappingToast(`${puzzleLabel} does not allow repeated letters.`);
+        }
+      }
       if (item.puzzleId === 21) {
         if (hasConsecutiveDuplicateLetters(value)) {
           value = stripConsecutiveDuplicateLetters(value);
@@ -12812,6 +12853,11 @@
       const maxLen = item ? item.maxLen : 15;
       let blockedDuplicate = false;
       let blockedUnique = false;
+      if ((puzzleId === 6 || puzzleId === 20) && hasAnyDuplicateLetter(val)) {
+        val = stripDuplicateLetters(val);
+        if (input) input.value = val;
+        blockedDuplicate = true;
+      }
       if (puzzleId === 21 && hasConsecutiveDuplicateLetters(val)) {
         val = stripConsecutiveDuplicateLetters(val);
         if (input) input.value = val;

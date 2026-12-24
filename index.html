@@ -3079,7 +3079,14 @@
       color: #1e1b4b;
       white-space: normal;
       line-height: 1.18;
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    @media (max-width: 360px) {
+      .step3-theme-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .step3-theme-sub {
@@ -9299,7 +9306,7 @@
             <div class="print-instructions-desc" style="font-size: 0.88rem; line-height: 1.5; color: #475569;">
               This design, printable game, and web application are copyrighted. Your purchase of this product is for
               personal use only. Commercial or public use of any kind is strictly prohibited. Reselling, sharing,
-              reproducing, or distributing this product or it's result, either in part or in full, with or without
+              reproducing, or distributing this product or its result, either in part or in full, with or without
               modifications, is prohibited.
             </div>
           </div>
@@ -10648,6 +10655,26 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function getDuplicateSpotNames(clues) {
+      const seen = new Map();
+      const duplicates = [];
+      const dupKeys = new Set();
+      for (const c of clues) {
+        const raw = String((c && c.location) || '').replace(/\s+/g, ' ').trim();
+        if (!raw) continue;
+        const key = raw.toLowerCase();
+        if (seen.has(key)) {
+          if (!dupKeys.has(key)) {
+            dupKeys.add(key);
+            duplicates.push(seen.get(key));
+          }
+        } else {
+          seen.set(key, raw);
+        }
+      }
+      return duplicates;
+    }
+
     function proceedToStep2() {
       if (canonicalizeNonStaticLocations()) {
         recalculateDynamicClueMapping();
@@ -10663,6 +10690,14 @@
         const firstInput = document.getElementById('spot-input-0');
         if (firstInput) firstInput.focus();
         return;
+      }
+
+      const duplicateSpots = getDuplicateSpotNames(validClues);
+      if (duplicateSpots.length > 0) {
+        const proceed = confirm(
+          `Duplicate hiding spot${duplicateSpots.length > 1 ? 's' : ''} found: ${duplicateSpots.join(', ')}.\n\nPlayers may find multiple clues at the same spot and skip a step. Click Cancel to edit, or OK to continue anyway.`
+        );
+        if (!proceed) return;
       }
 
       huntClues.forEach(c => {
@@ -12942,11 +12977,11 @@
       }
     }
 
-    function setOverlayPausedState(prefix, actionsHtml) {
+    function setOverlayPausedState(prefix, actionsHtml, customSubtext) {
       const { titleEl, subEl, actionsEl, overlay } = getOverlayEls(prefix);
       if (titleEl) titleEl.textContent = 'Waiting on slow connection';
       if (subEl) {
-        subEl.textContent = OVERLAY_TIMEOUT_SUBTEXT;
+        subEl.textContent = customSubtext || OVERLAY_TIMEOUT_SUBTEXT;
         subEl.style.display = '';
       }
       if (actionsEl) {
@@ -12980,24 +13015,30 @@
     }
 
     async function waitForSafariPrintPaint(containerEl, versionToMark, timeoutMs = SAFARI_DECODE_TIMEOUT_MS) {
-      if (!isSafariBrowser || !containerEl) return;
+      if (!isSafariBrowser || !containerEl) return true;
       if (containerEl.classList) containerEl.classList.add('safari-print-prep');
       const imgs = Array.from(containerEl.querySelectorAll('img'));
+      let allDecoded = true;
       const pending = imgs.map(img => {
         if (decodedImgElements && decodedImgElements.has(img)) return Promise.resolve();
         const p = (typeof img.decode === 'function')
-          ? img.decode().catch(() => { })
-          : Promise.resolve();
-        return p.then(() => {
-          if (decodedImgElements) decodedImgElements.add(img);
-        });
+          ? img.decode().then(() => {
+              if (decodedImgElements) decodedImgElements.add(img);
+            }).catch(() => {
+              allDecoded = false;
+            })
+          : Promise.resolve().then(() => {
+              if (decodedImgElements) decodedImgElements.add(img);
+            });
+        return p;
       });
+      let timedOut = false;
       if (pending.length > 0) {
         let timer = null;
         try {
-          await Promise.race([
-            Promise.all(pending),
-            new Promise(resolve => { timer = setTimeout(resolve, timeoutMs); })
+          timedOut = await Promise.race([
+            Promise.all(pending).then(() => false),
+            new Promise(resolve => { timer = setTimeout(() => resolve(true), timeoutMs); })
           ]);
         } finally {
           if (timer) clearTimeout(timer);
@@ -13007,9 +13048,11 @@
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       }
       await new Promise(r => setTimeout(r, 80));
-      if (versionToMark === currentPrintRootVersion) {
+      const ok = allDecoded && !timedOut;
+      if (ok && versionToMark === currentPrintRootVersion) {
         safariPaintedVersion = versionToMark;
       }
+      return ok;
     }
 
     const svgImageLoadCache = new Map();
@@ -13081,17 +13124,19 @@
     }
 
     async function waitForFontsReady(timeoutMs = FONT_READY_TIMEOUT_MS) {
-      if (typeof document === 'undefined' || !document.fonts || !document.fonts.ready) return;
-      if (document.fonts.status === 'loaded') return;
+      if (typeof document === 'undefined' || !document.fonts || !document.fonts.ready) return true;
+      if (document.fonts.status === 'loaded') return true;
       let timer = null;
+      let failedOrTimedOut = false;
       try {
-        await Promise.race([
-          document.fonts.ready.catch(() => { }),
-          new Promise(resolve => { timer = setTimeout(resolve, timeoutMs); })
+        failedOrTimedOut = await Promise.race([
+          document.fonts.ready.then(() => document.fonts.status !== 'loaded').catch(() => true),
+          new Promise(resolve => { timer = setTimeout(() => resolve(true), timeoutMs); })
         ]);
       } finally {
         if (timer) clearTimeout(timer);
       }
+      return !failedOrTimedOut && document.fonts.status === 'loaded';
     }
 
     function areContainerImagesReady(containerEl) {
@@ -13274,6 +13319,7 @@
     function cancelStep2PreviewLoad() {
       cancelImageLoadRun(Step2LoadState);
       hideStep2PreviewOverlay();
+      setPreloadPausedForStep2(false);
     }
 
     function startStep2PreviewImageCheck(forceRetryBroken = false) {
@@ -13285,6 +13331,7 @@
 
       let settled = false;
       resetOverlayLoadingState('step2', 'cancelStep2PreviewLoad', 'Preparing graphics...');
+      setPreloadPausedForStep2(true);
 
       const myRunId = trackContainerImages(paper, Step2LoadState, {
         forceRetryBroken,
@@ -13294,11 +13341,13 @@
 
           if (status === 'ready') {
             settled = true;
+            setPreloadPausedForStep2(false);
             if (Step2LoadState.revealTimer) { clearTimeout(Step2LoadState.revealTimer); Step2LoadState.revealTimer = null; }
             if (Step2LoadState.slowTimer) { clearTimeout(Step2LoadState.slowTimer); Step2LoadState.slowTimer = null; }
             hideStep2PreviewOverlay();
           } else if (status === 'error') {
             settled = true;
+            setPreloadPausedForStep2(false);
             if (Step2LoadState.revealTimer) { clearTimeout(Step2LoadState.revealTimer); Step2LoadState.revealTimer = null; }
             if (Step2LoadState.slowTimer) { clearTimeout(Step2LoadState.slowTimer); Step2LoadState.slowTimer = null; }
             setOverlayPausedState('step2', `
@@ -13476,6 +13525,25 @@
     let _activePreloadThemeId = null;
     let _preloadInFlight = 0;
     let _activePreloadPump = null;
+    let _isStep2CardLoading = false;
+
+    function setPreloadPausedForStep2(paused) {
+      _isStep2CardLoading = !!paused;
+      if (!_isStep2CardLoading && typeof _activePreloadPump === 'function') {
+        _activePreloadPump();
+      }
+    }
+
+    function isDeferredPreloadUrl(url) {
+      const s = String(url || '').toLowerCase();
+      return s.includes('/happyeaster/')
+        || s.includes('/clue16/')
+        || s.includes('/clue27/')
+        || s.includes('/clue28/')
+        || s.includes('/clue32/')
+        || s.includes('/clue20/')
+        || s.includes('/theme 4/border ');
+    }
 
     function preloadThemeAssets(themeId = (typeof AppState !== 'undefined' && AppState.selectedTheme) ? AppState.selectedTheme : 1) {
       if (_preloadedThemeSet.has(themeId)) return;
@@ -13533,13 +13601,16 @@
         for (let i = 1; i <= 12; i++) urls.push(`assets/theme 4/border ${i}.png`);
       }
 
-      const pendingUrls = [];
+      const normalUrls = [];
+      const deferredUrls = [];
       const seenInBatch = new Set();
       urls.forEach(url => {
         if (_preloadedAssetUrls.has(url) || seenInBatch.has(url)) return;
         seenInBatch.add(url);
-        pendingUrls.push(url);
+        if (isDeferredPreloadUrl(url)) deferredUrls.push(url);
+        else normalUrls.push(url);
       });
+      const pendingUrls = normalUrls.concat(deferredUrls);
 
       if (pendingUrls.length === 0) {
         _preloadedThemeSet.add(themeId);
@@ -13551,8 +13622,8 @@
       let nextIdx = 0;
 
       const pump = () => {
-        if (myQueueId !== _preloadQueueRunId) return;
-        while (_preloadInFlight < PRELOAD_CONCURRENCY && nextIdx < pendingUrls.length) {
+        if (myQueueId !== _preloadQueueRunId || _isStep2CardLoading) return;
+        while (!_isStep2CardLoading && _preloadInFlight < PRELOAD_CONCURRENCY && nextIdx < pendingUrls.length) {
           const url = pendingUrls[nextIdx++];
           if (_preloadedAssetUrls.has(url)) continue;
           _preloadedAssetUrls.add(url);
@@ -13727,10 +13798,23 @@
               if (titleEl) titleEl.textContent = needFonts ? 'Loading fonts...' : 'Preparing print preview...';
               const targetVer = currentPrintRootVersion;
               Promise.all([
-                needFonts ? waitForFontsReady() : Promise.resolve(),
-                needSafariPaint ? waitForSafariPrintPaint(root, targetVer) : Promise.resolve()
-              ]).then(() => {
+                needFonts ? waitForFontsReady() : Promise.resolve(true),
+                needSafariPaint ? waitForSafariPrintPaint(root, targetVer) : Promise.resolve(true)
+              ]).then(([fontsOk, safariOk]) => {
                 if (runId !== Step3PrintState.runId || !Step3PrintState.isOverlayOpen) return;
+                if (!fontsOk || !safariOk) {
+                  const subText = (!fontsOk && !safariOk)
+                    ? 'Fonts and some print graphics are still finishing loading. Tap Try Again, or Continue Anyway to print now.'
+                    : (!fontsOk
+                      ? 'Fonts are still loading on a slow connection. Tap Try Again, or Continue Anyway to print now.'
+                      : 'Some print graphics could not finish preparing in Safari. Tap Try Again, or Continue Anyway to print now.');
+                  setOverlayPausedState('step3', `
+                    <button type="button" class="loading-overlay-btn primary" onclick="retryStep3PrintOverlay()">Try Again</button>
+                    <button type="button" class="loading-overlay-btn" onclick="continueAnywayPrintOverlay()">Continue Anyway</button>
+                    <button type="button" class="loading-overlay-btn" onclick="cancelStep3PrintOverlay()">Close</button>
+                  `, subText);
+                  return;
+                }
                 finishStep3OverlayAndPrint(runId);
               });
             }
@@ -14928,17 +15012,22 @@ When it's time to eat.</div>
           tableRowsHtml += '</tr>';
         }
 
-        const baseLineW = 63;
-        const baseGap = 30;
-        const totalSlotW = word.length * baseLineW + Math.max(0, word.length - 1) * baseGap;
-        const ansScale = totalSlotW > 380 ? (380 / totalSlotW) : 1;
+        const maxRowW = 380;
+        let lineW = 63;
+        let slotGap = 30;
+        let ansFontSize = 22;
+        if (word.length > 4) {
+          slotGap = word.length <= 7 ? 20 : (word.length <= 10 ? 12 : (word.length <= 12 ? 8 : 5));
+          lineW = Math.min(63, Math.floor(((maxRowW - Math.max(0, word.length - 1) * slotGap) / word.length) * 10) / 10);
+          ansFontSize = lineW >= 26 ? 22 : (lineW >= 22 ? 20 : 18);
+        }
 
         const slotsHtml = word.split('').map(char => `
-          <div class="clue8-ans-slot" style="width: ${baseLineW}px;">
-            <div class="clue8-ans-letter ${isAnswer ? 'visible puzzle-ans-highlight' : ''}" style="font-size: 22px;">
+          <div class="clue8-ans-slot" style="width: ${lineW}px;">
+            <div class="clue8-ans-letter ${isAnswer ? 'visible puzzle-ans-highlight' : ''}" style="font-size: ${ansFontSize}px;">
               ${isAnswer ? char : ''}
             </div>
-            <div class="clue8-ans-line" style="width: ${baseLineW}px; height: 2px; background-color: #1e293b;"></div>
+            <div class="clue8-ans-line" style="width: ${lineW}px; height: 2px; background-color: #1e293b;"></div>
           </div>
         `).join('');
 
@@ -14984,7 +15073,7 @@ When it's time to eat.</div>
             </div>
 
             <!-- Answer Underline Blanks -->
-            <div class="clue8-answers-wrap" style="transform: translate(-50%, 478px) scale(${ansScale}); transform-origin: center center; gap: ${baseGap}px;">
+            <div class="clue8-answers-wrap" style="transform: translate(-50%, 478px); gap: ${slotGap}px;">
               ${slotsHtml}
             </div>
 
@@ -17099,7 +17188,8 @@ When it's time to eat.</div>
             if (effectiveOdd && typeof shape.wordIdx === 'number') {
               letter = word[shape.wordIdx];
             }
-            letter = lowercaseShapeIds.has(shape.id) ? letter.toLowerCase() : letter.toUpperCase();
+            // Keep L as a capital: a lowercase l looks the same as a capital I in this font.
+            letter = (lowercaseShapeIds.has(shape.id) && letter.toUpperCase() !== 'L') ? letter.toLowerCase() : letter.toUpperCase();
 
             const isCrossed = isAnswer && !effectiveOdd;
             const isAlt = !isUnusedOdd && [1, 6, 8, 12, 13].includes(shape.id);
@@ -17888,12 +17978,17 @@ When it's time to eat.</div>
       const count = activeClues.length > 0 ? activeClues.length : 12;
       const isTwoCol = count > 12;
       const theme = AppState.selectedTheme || 1;
+      // Design 2 has large eggs down both sides, so its text needs wider margins.
+      const hasEggSides = theme === 2;
+      const textLeft = hasEggSides ? 56 : 40;
+      const textWidth = 480 - textLeft * 2;
+      const introFontSize = hasEggSides ? 15 : 16;
       const isCompact = count > 24;
-      const listTop = isCompact ? 222 : (isTwoCol ? 228 : 236);
+      const listTop = isCompact ? (hasEggSides ? 234 : 222) : (isTwoCol && !hasEggSides ? 228 : 236);
       const listFontSize = isCompact ? 13 : (isTwoCol ? 14 : 14.5);
       const listLineHeight = isCompact ? 1.2 : 1.25;
       const rowGap = isCompact ? 4.5 : (isTwoCol ? 9 : 9);
-      const colGap = isCompact ? 16 : 20;
+      const colGap = hasEggSides ? 10 : (isCompact ? 16 : 20);
       const giftMarginTop = 0;
       const isBaskervilleTheme = (theme === 2 || theme === 4);
       const titleWeight = 400;
@@ -18005,12 +18100,12 @@ When it's time to eat.</div>
           </div>
 
           <!-- Instructions -->
-          <div style="position:absolute; top:122px; left:40px; width:400px; font-family:var(--font-roboto); font-size:16px; font-weight:400; line-height:1.4; color:#2c1810; text-align:left; z-index:10;">
+          <div style="position:absolute; top:122px; left:${textLeft}px; width:${textWidth}px; font-family:var(--font-roboto); font-size:${introFontSize}px; font-weight:400; line-height:1.4; color:#2c1810; text-align:left; z-index:10;">
             Give CLUE 1 with the letter. Hide the remaining clues in the locations listed below. (CLUE 1's answer will lead them to the ${escapeHtml(firstLead.toLowerCase())}, etc.) Clue ${count} will lead them to the ${escapeHtml(giftLead.toLowerCase())} and the gift.
           </div>
 
           <!-- Clue List -->
-          <div style="position:absolute; top:${listTop}px; left:40px; width:400px; display:flex; justify-content:center; font-family:var(--font-franklin); font-size:${listFontSize}px; color:#2c1810; z-index:10;">
+          <div style="position:absolute; top:${listTop}px; left:${textLeft}px; width:${textWidth}px; display:flex; justify-content:center; font-family:var(--font-franklin); font-size:${listFontSize}px; color:#2c1810; z-index:10;">
             ${listHtml}
           </div>
 

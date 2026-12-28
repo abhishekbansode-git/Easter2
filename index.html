@@ -7679,7 +7679,7 @@ const _preloadedThemeSet = new Set();
         }
         syncCanvasGlobalsToWindow();
         const result = await window.PureCanvasRenderer.generateDirectPdfPureCanvas(activeClues, {
-          layout, themeId: AppState.selectedTheme || 1, isAnswer, baseFilename, jpegQuality: 1.0,
+          layout, themeId: AppState.selectedTheme || 1, isAnswer, baseFilename, jpegQuality: 0.95,
           isCancelled: () => Step3PrintState.pdfCancelled || activeRunId !== Step3PrintState.runId,
           onProgress: ({ pct, done, total, label }) => {
             if (Step3PrintState.pdfCancelled || activeRunId !== Step3PrintState.runId) return;
@@ -8635,7 +8635,7 @@ const _preloadedThemeSet = new Set();
     const themeId = parseInt(options.themeId, 10) || 1;
     const isAnswer = !!options.isAnswer;
     const baseFilename = options.baseFilename || 'Easter-Hunt-A4';
-    const jpegQuality = typeof options.jpegQuality === 'number' ? options.jpegQuality : 1.0;
+    const jpegQuality = typeof options.jpegQuality === 'number' ? options.jpegQuality : 0.95;
     const onProgress = typeof options.onProgress === 'function' ? options.onProgress : () => {};
     const isCancelled = typeof options.isCancelled === 'function' ? options.isCancelled : () => false;
 
